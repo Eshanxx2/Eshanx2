@@ -262,9 +262,10 @@
   .bottom-nav-in{display:flex;max-width:640px;margin:0 auto}
   .bottom-nav button{
     flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
-    padding:8px 0 6px;font-size:12px;font-weight:600;color:var(--muted);min-height:56px;
+    padding:8px 0 6px;font-size:11.5px;font-weight:600;color:var(--muted);min-height:56px;
+    min-width:0;white-space:nowrap;
   }
-  .bottom-nav button svg{width:25px;height:25px;fill:var(--muted)}
+  .bottom-nav button svg{width:24px;height:24px;fill:var(--muted);flex:none}
   .bottom-nav button.on{color:var(--text)}
   .bottom-nav button.on svg{fill:var(--red)}
 
@@ -321,7 +322,13 @@
   @media (prefers-color-scheme:dark){.link-preview .lp-status.ok{color:#81c784}}
   .section-title{font-size:17px;margin:28px 0 10px}
   .plist{display:flex;flex-direction:column;gap:10px}
-  .pitem{display:flex;gap:12px;align-items:center;background:var(--bg2);border-radius:14px;padding:10px}
+  .pitem{display:flex;gap:12px;align-items:center;background:var(--bg2);border-radius:14px;padding:10px;flex-wrap:wrap}
+  .pitem-cat{flex:1 1 100%;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);font-weight:700}
+  .pitem-cat select{
+    flex:1;min-width:0;min-height:44px;background:var(--card);color:var(--text);
+    border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:14.5px;outline:none;
+  }
+  .pitem-cat select:focus{border-color:var(--red)}
   .pitem img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;flex:none;background:#000}
   .pitem .info{flex:1;min-width:0}
   .pitem b{display:block;font-size:14.5px;line-height:1.4;
@@ -488,6 +495,108 @@
   .cat-bar-head span{color:var(--muted);white-space:nowrap;font-size:13.5px}
   .cat-bar-track{height:10px;border-radius:999px;background:var(--bg2);margin-top:5px;overflow:hidden}
   .cat-bar-fill{height:100%;border-radius:999px;min-width:4px}
+
+  /* ---------- shorts ---------- */
+  /* Full-screen vertical player above the bottom nav (which stays visible
+     so the child can leave the tab). Only parent-selected শর্টস-category
+     videos ever appear here; the embed is the same non-interactive
+     controls=0 player as the watch page. */
+  .shorts-view{
+    position:fixed;left:0;right:0;top:0;z-index:30;background:#000;display:none;
+    bottom:calc(57px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .shorts-view.open{display:block}
+  .shorts-stage{
+    position:relative;height:100%;max-width:520px;margin:0 auto;background:#000;overflow:hidden;
+  }
+  #shortsMount{position:absolute;inset:0;pointer-events:none}
+  #shortsMount iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+  .shorts-ctl{
+    position:absolute;inset:0;z-index:3;cursor:pointer;color:#fff;
+    -webkit-user-select:none;user-select:none;touch-action:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  /* Same paused shield as the watch player: solid black over the bottom
+     strip where YouTube paints its suggested card/logo while paused. */
+  .shorts-shield{
+    position:absolute;left:0;right:0;bottom:0;height:42%;pointer-events:none;z-index:0;
+    background:linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,.65) 30%,#000 46%,#000 100%);
+    opacity:0;transition:opacity .25s;
+  }
+  .shorts-ctl.paused .shorts-shield{opacity:1}
+  .shorts-centre{
+    position:absolute;top:50%;left:50%;width:78px;height:78px;border-radius:50%;z-index:1;
+    background:rgba(0,0,0,.55);display:grid;place-items:center;pointer-events:none;
+    transform:translate(-50%,-50%) scale(.85);opacity:0;transition:opacity .2s,transform .2s;
+  }
+  .shorts-centre.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .shorts-centre svg{width:36px;height:36px;fill:#fff}
+  .shorts-centre .ic-play{margin-left:5px}
+  .shorts-top{
+    position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:center;gap:8px;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 12px 26px;pointer-events:none;color:#fff;
+    background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,0));
+  }
+  .shorts-top .s-label{
+    display:flex;align-items:center;gap:7px;font-weight:700;font-size:18px;
+    text-shadow:0 1px 4px rgba(0,0,0,.7);
+  }
+  .shorts-top .s-label svg{width:22px;height:22px}
+  .shorts-top .s-count{
+    margin-left:auto;background:rgba(0,0,0,.5);border-radius:999px;padding:3px 12px;
+    font-size:13.5px;font-weight:700;
+  }
+  .shorts-meta{
+    position:absolute;left:14px;right:88px;bottom:20px;z-index:4;color:#fff;pointer-events:none;
+    text-shadow:0 1px 5px rgba(0,0,0,.85);
+  }
+  .shorts-meta .s-chan{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+  .shorts-meta .s-chan .avatar{width:36px;height:36px;font-size:15px;border:2px solid rgba(255,255,255,.85)}
+  .shorts-meta .s-chan b{font-size:15px;line-height:1.3}
+  .shorts-meta h2{
+    margin:0;font-size:16.5px;line-height:1.4;font-weight:600;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .shorts-rail{
+    position:absolute;right:10px;bottom:76px;z-index:5;display:flex;flex-direction:column;
+    align-items:center;gap:16px;color:#fff;
+  }
+  .shorts-rail .rail-item{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .shorts-rail button{
+    width:52px;height:52px;border-radius:50%;background:rgba(20,20,20,.55);
+    display:grid;place-items:center;color:#fff;backdrop-filter:blur(4px);
+  }
+  .shorts-rail button:active{background:rgba(255,255,255,.25)}
+  .shorts-rail button svg{width:27px;height:27px;fill:#fff}
+  .shorts-rail .rail-item span{font-size:11.5px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  #shortsFavBtn svg{fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
+  #shortsFavBtn.on svg{fill:var(--red);stroke:var(--red)}
+  .shorts-progress{
+    position:absolute;left:0;right:0;bottom:0;height:3px;z-index:6;background:rgba(255,255,255,.28);
+  }
+  .shorts-progress i{display:block;height:100%;width:0;background:var(--red)}
+  .shorts-loading{
+    position:absolute;inset:0;display:grid;place-items:center;background:#000;color:#fff;
+    text-align:center;padding:20px;z-index:7;
+  }
+  .shorts-loading.hide{display:none}
+  .shorts-empty{
+    position:absolute;inset:0;z-index:8;background:#000;color:#fff;display:none;
+    flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:28px;
+  }
+  .shorts-empty.show{display:flex}
+  .shorts-stage.is-empty .shorts-rail,
+  .shorts-stage.is-empty .shorts-meta,
+  .shorts-stage.is-empty .shorts-top,
+  .shorts-stage.is-empty .shorts-ctl{display:none}
+  .shorts-empty svg{width:64px;height:64px;margin-bottom:16px}
+  .shorts-empty h2{margin:0 0 8px;font-size:22px}
+  .shorts-empty p{margin:0 0 24px;color:#cccccc;line-height:1.7;font-size:15.5px;max-width:340px}
+  .shorts-empty button{
+    background:var(--red);color:#fff;font-weight:700;font-size:16px;border-radius:999px;
+    padding:0 26px;min-height:54px;
+  }
 </style>
 </head>
 <body>
@@ -521,6 +630,7 @@
   <nav class="chips wrap" id="chips" aria-label="ভাগ">
     <button class="chip on" data-cat="all">সব</button>
     <button class="chip" data-cat="fav">⭐ প্রিয়</button>
+    <button class="chip" data-cat="shorts">▶ শর্টস</button>
     <button class="chip" data-cat="study">📚 পড়াশোনা</button>
     <button class="chip" data-cat="story">🌙 গল্প</button>
     <button class="chip" data-cat="rhyme">🎵 ছড়া</button>
@@ -621,11 +731,75 @@
   </div>
 </div>
 
+<!-- ======== SHORTS ======== -->
+<div class="shorts-view" id="shortsView" aria-label="শর্টস">
+  <div class="shorts-stage">
+    <div id="shortsMount"></div>
+    <div class="shorts-loading hide" id="shortsLoading">
+      <div>
+        <div class="spinner"></div>
+        <p>শর্টস আসছে… একটু অপেক্ষা করো</p>
+      </div>
+    </div>
+    <div class="shorts-ctl" id="shortsCtl" aria-label="শর্টসের কন্ট্রোল: চাপ দিলে থামবে/চলবে, উপরে সোয়াইপ করলে পরেরটা">
+      <div class="shorts-shield" aria-hidden="true"></div>
+      <div class="shorts-centre" id="shortsCentre" aria-hidden="true">
+        <svg class="ic-play hidden" id="shortsCentrePlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="ic-pause hidden" id="shortsCentrePause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </div>
+    </div>
+    <div class="shorts-top">
+      <span class="s-label">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff0033" d="M17.8 3.2c-.3-1-1.2-1.7-2.2-1.9C12.9 1 11 1 9.1 1.3 7 1.6 5.4 3.2 5.1 5.3 4.7 8 4.7 16 5.1 18.7c.3 2.1 1.9 3.7 4 4 1.9.3 3.8.3 6.5 0 1-.2 1.9-.9 2.2-1.9.4-1.3.5-3.4.5-5.6V8.8c0-2.2-.1-4.3-.5-5.6z"/><path fill="#ffffff" d="M10 8.4v7.2l6.2-3.6z"/></svg>
+        শর্টস
+      </span>
+      <span class="s-count" id="shortsCount"></span>
+    </div>
+    <div class="shorts-meta">
+      <div class="s-chan">
+        <span class="avatar" id="shortsAvatar"></span>
+        <b id="shortsChannel"></b>
+      </div>
+      <h2 id="shortsTitle"></h2>
+    </div>
+    <div class="shorts-rail">
+      <span class="rail-item">
+        <button id="shortsFavBtn" aria-pressed="false" aria-label="প্রিয় করুন">
+          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </button>
+        <span>প্রিয়</span>
+      </span>
+      <span class="rail-item">
+        <button id="shortsPrevBtn" aria-label="আগের শর্টস">
+          <svg viewBox="0 0 24 24"><path d="M12 8l6 6-1.4 1.4L12 10.8l-4.6 4.6L6 14z"/></svg>
+        </button>
+        <span>আগেরটা</span>
+      </span>
+      <span class="rail-item">
+        <button id="shortsNextBtn" aria-label="পরের শর্টস">
+          <svg viewBox="0 0 24 24"><path d="M12 16l-6-6 1.4-1.4L12 13.2l4.6-4.6L18 10z"/></svg>
+        </button>
+        <span>পরেরটা</span>
+      </span>
+    </div>
+    <div class="shorts-progress" aria-hidden="true"><i id="shortsProgressFill"></i></div>
+    <div class="shorts-empty" id="shortsEmpty">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff0033" d="M17.8 3.2c-.3-1-1.2-1.7-2.2-1.9C12.9 1 11 1 9.1 1.3 7 1.6 5.4 3.2 5.1 5.3 4.7 8 4.7 16 5.1 18.7c.3 2.1 1.9 3.7 4 4 1.9.3 3.8.3 6.5 0 1-.2 1.9-.9 2.2-1.9.4-1.3.5-3.4.5-5.6V8.8c0-2.2-.1-4.3-.5-5.6z"/><path fill="#ffffff" d="M10 8.4v7.2l6.2-3.6z"/></svg>
+      <h2>এখনো কোনো শর্টস নেই</h2>
+      <p>অভিভাবক মোড থেকে YouTube Shorts-এর লিংক যোগ করলেই সেগুলো এখানে একটার পর একটা চলবে। শুধু বেছে দেওয়া শর্টসই দেখা যাবে।</p>
+      <button id="shortsEmptyParentBtn">অভিভাবক মোড থেকে যোগ করুন</button>
+    </div>
+  </div>
+</div>
+
 <!-- ======== BOTTOM NAV ======== -->
 <nav class="bottom-nav" aria-label="নিচের মেনু">
   <div class="bottom-nav-in">
     <button data-nav="all" class="on">
       <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>হোম
+    </button>
+    <button data-nav="shorts">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff0033" d="M17.8 3.2c-.3-1-1.2-1.7-2.2-1.9C12.9 1 11 1 9.1 1.3 7 1.6 5.4 3.2 5.1 5.3 4.7 8 4.7 16 5.1 18.7c.3 2.1 1.9 3.7 4 4 1.9.3 3.8.3 6.5 0 1-.2 1.9-.9 2.2-1.9.4-1.3.5-3.4.5-5.6V8.8c0-2.2-.1-4.3-.5-5.6z"/><path fill="#ffffff" d="M10 8.4v7.2l6.2-3.6z"/></svg>শর্টস
     </button>
     <button data-nav="study">
       <svg viewBox="0 0 24 24"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>পড়াশোনা
@@ -669,7 +843,7 @@
     </div>
 
     <h3 class="section-title" id="addSectionTitle">নতুন ভিডিও যোগ করুন</h3>
-    <p class="hint" style="margin-bottom:12px">YouTube থেকে শেয়ার করে Eman Eram's Zone-এ পাঠালেও ভিডিওটা এখানেই আসবে — PIN দেওয়ার পর ভাগ বেছে যোগ করলেই হবে।</p>
+    <p class="hint" style="margin-bottom:12px">YouTube থেকে শেয়ার করে Eman Eram's Zone-এ পাঠালেও ভিডিওটা এখানেই আসবে — PIN দেওয়ার পর ভাগ বেছে যোগ করলেই হবে। Shorts-এর লিংক (youtube.com/shorts/…) দিলে “শর্টস” ভাগটা নিজে থেকেই বেছে দেওয়া হবে।</p>
     <div class="field">
       <label for="addLink">YouTube ভিডিওর লিংক</label>
       <input id="addLink" type="url" inputmode="url" placeholder="লিংকটা এখানে পেস্ট করুন — নাম নিজে বসবে" autocomplete="off">
@@ -695,6 +869,7 @@
         <option value="nasheed">🤲 নাশিদ ও দোয়া</option>
         <option value="english">🔤 ইংরেজি</option>
         <option value="colors">🎨 রং ও আকৃতি</option>
+        <option value="shorts">▶ শর্টস</option>
       </select>
     </div>
     <button class="primary" id="addBtn">ভিডিও যোগ করুন</button>
@@ -791,7 +966,8 @@
     {key:"rhyme",   label:"ছড়া"},
     {key:"nasheed", label:"নাশিদ ও দোয়া"},
     {key:"english", label:"ইংরেজি"},
-    {key:"colors",  label:"রং ও আকৃতি"}
+    {key:"colors",  label:"রং ও আকৃতি"},
+    {key:"shorts",  label:"শর্টস"}
   ];
   var CAT_LABEL = {};
   CATS.forEach(function(c){ CAT_LABEL[c.key] = c.label; });
@@ -1015,6 +1191,9 @@
   var query = "";
   var currentId = null;
   var timeUp = false;
+  var shortsOpen = false;
+  var shortsIndex = 0;
+  var shortsUiPaused = false;
 
   function metaLine(v){
     return [v.channel || "", CAT_LABEL[v.cat] || ""].filter(function(s){ return s; }).join(" • ");
@@ -1111,6 +1290,8 @@
   }
 
   function setCat(cat){
+    if(cat === "shorts"){ openShorts(); return; }
+    closeShorts();
     activeCat = cat;
     closeWatch();
     renderFeed();
@@ -1128,6 +1309,11 @@
     var idx = videos.indexOf(current);
     var rotated = [];
     for(var i = 1; i < videos.length; i++) rotated.push(videos[(idx + i) % videos.length]);
+    /* Shorts live in their own tab: the watch page's queue never pulls
+       one in (and a Short's queue is handled by the Shorts player). */
+    if(current.cat !== "shorts"){
+      rotated = rotated.filter(function(v){ return v.cat !== "shorts"; });
+    }
     var same = rotated.filter(function(v){ return v.cat === current.cat; });
     var rest = rotated.filter(function(v){ return v.cat !== current.cat; });
     return same.concat(rest);
@@ -1150,7 +1336,7 @@
   var scrubRatio = 0;
 
   function sendCommand(func, args){
-    var frame = $("ytFrame");
+    var frame = shortsOpen ? $("ytShortsFrame") : $("ytFrame");
     if(frame && frame.contentWindow){
       try{
         frame.contentWindow.postMessage(
@@ -1249,6 +1435,7 @@
     saveVideos();
     renderFeed();
     if(currentId === id) updateWatchFav(v);
+    if(shortsOpen && currentId === id) updateShortsFav(v);
     toast(v.fav ? "প্রিয়তে যোগ হয়েছে ⭐" : "প্রিয় থেকে বাদ দেওয়া হয়েছে");
   }
   function openWatch(id, opts){
@@ -1257,6 +1444,10 @@
     videos.forEach(function(x){ if(x.id === id) v = x; });
     if(!v) return;
     if(limitReached()){ showTimeUp(); return; }
+    /* A শর্টস-category video always plays in the vertical Shorts player,
+       wherever it was tapped from (feed card, continue card, next list). */
+    if(v.cat === "shorts" && !(opts && opts.forceWatch)){ openShorts(id); return; }
+    if(shortsOpen) closeShorts();
     /* Resume: an explicit start wins; otherwise reopening/tapping the
        part-watched video continues from where it stopped. */
     var startAt = 0;
@@ -1372,6 +1563,176 @@
     $("homeView").classList.remove("hidden");
   }
 
+  /* ---------- shorts player ----------
+     Vertical, one-at-a-time, swipe up/down (wrapping both ways), tap to
+     play/pause, auto-advance on end. Only শর্টস-category videos the
+     parent selected are ever shown — no feed, search or suggestions.
+     The embed is the same safe one as the watch page: controls=0 and
+     pointer-events:none, with our own overlay on top. Plays and watch
+     time go through the same stats + daily-limit system (currentId /
+     playingFlag / the 1-second ticker below). */
+  var shortsLoadTimer = null;
+  var shortsCentreTimer = null;
+  var lastShortNavAt = 0;
+
+  function shortsVideos(){
+    return videos.filter(function(v){ return v.cat === "shorts"; });
+  }
+  function updateShortsFav(v){
+    var btn = $("shortsFavBtn");
+    btn.classList.toggle("on", !!v.fav);
+    btn.setAttribute("aria-pressed", v.fav ? "true" : "false");
+    btn.setAttribute("aria-label", v.fav ? "প্রিয় থেকে বাদ দিন" : "প্রিয় করুন");
+  }
+  function updateShortsMeta(v, list){
+    $("shortsTitle").textContent = v.title;
+    $("shortsChannel").textContent = v.channel || "";
+    var av = $("shortsAvatar");
+    av.textContent = (v.channel || "?").trim().charAt(0) || "?";
+    av.style.background = avColor(v.channel);
+    $("shortsCount").textContent = bn(shortsIndex + 1) + " / " + bn(list.length);
+    updateShortsFav(v);
+  }
+  function setShortsCentre(icon){
+    $("shortsCentrePlay").classList.toggle("hidden", icon !== "play");
+    $("shortsCentrePause").classList.toggle("hidden", icon !== "pause");
+    $("shortsCentre").classList.toggle("show", !!icon);
+  }
+  function setShortsPaused(paused, flash){
+    shortsUiPaused = paused;
+    $("shortsCtl").classList.toggle("paused", paused);
+    clearTimeout(shortsCentreTimer);
+    if(flash){
+      setShortsCentre(paused ? "pause" : "play");
+      shortsCentreTimer = setTimeout(function(){
+        setShortsCentre(paused ? "play" : null);
+      }, 480);
+    } else {
+      setShortsCentre(paused ? "play" : null);
+    }
+  }
+  function toggleShortsPlay(){
+    if(!shortsOpen || !currentId || timeUp) return;
+    if(shortsUiPaused){
+      sendCommand("playVideo");
+      playingFlag = true;
+      setShortsPaused(false, true);
+    } else {
+      sendCommand("pauseVideo");
+      playingFlag = false;
+      setShortsPaused(true, true);
+    }
+  }
+  function showShortsEmpty(){
+    stopShortsPlayer();
+    currentId = null;
+    playingFlag = false;
+    $("shortsEmpty").classList.add("show");
+    document.querySelector(".shorts-stage").classList.add("is-empty");
+    $("shortsCount").textContent = "";
+    $("shortsProgressFill").style.width = "0";
+  }
+  function mountShort(index){
+    var list = shortsVideos();
+    if(!list.length){ showShortsEmpty(); return; }
+    shortsIndex = ((index % list.length) + list.length) % list.length;
+    var v = list[shortsIndex];
+    $("shortsEmpty").classList.remove("show");
+    document.querySelector(".shorts-stage").classList.remove("is-empty");
+    currentId = v.id;
+    currentPosition = 0;
+    currentDuration = 0;
+    playingFlag = true; /* autoplay intent; corrected by state events */
+    recordPlay(v);
+    updateShortsMeta(v, list);
+    setShortsPaused(false, false);
+    $("shortsProgressFill").style.width = "0";
+
+    var mount = $("shortsMount");
+    mount.innerHTML = "";
+    $("shortsLoading").classList.remove("hide");
+    var iframe = document.createElement("iframe");
+    iframe.id = "ytShortsFrame";
+    iframe.title = "শর্টস ভিডিও";
+    iframe.setAttribute("allow", "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen");
+    iframe.setAttribute("allowfullscreen", "");
+    iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.id) +
+      "?autoplay=1&controls=0&fs=0&rel=0&playsinline=1&modestbranding=1&enablejsapi=1&iv_load_policy=3";
+    iframe.addEventListener("load", function(){
+      $("shortsLoading").classList.add("hide");
+      clearTimeout(shortsLoadTimer);
+      try{
+        iframe.contentWindow.postMessage(JSON.stringify({event:"listening", id:"bk-shorts", channel:"widget"}), "*");
+      }catch(e){}
+    });
+    mount.appendChild(iframe);
+    clearTimeout(shortsLoadTimer);
+    shortsLoadTimer = setTimeout(function(){
+      $("shortsLoading").classList.add("hide");
+    }, 12000);
+  }
+  function nextShort(dir, force){
+    if(!shortsOpen) return;
+    var now = Date.now();
+    if(!force && now - lastShortNavAt < 350) return;
+    lastShortNavAt = now;
+    saveStats();
+    mountShort(shortsIndex + dir);
+  }
+  function openShorts(startId){
+    if(limitReached()){ showTimeUp(); return; }
+    if(shortsOpen && !startId) return; /* already here: don't restart */
+    closeWatch();
+    activeCat = "shorts";
+    shortsOpen = true;
+    $("homeView").classList.add("hidden");
+    $("watchView").classList.remove("open");
+    $("shortsView").classList.add("open");
+    renderFeed(); /* nav + chips highlight শর্টস; feed waits behind */
+    window.scrollTo({top:0});
+    var list = shortsVideos();
+    if(!list.length){ showShortsEmpty(); return; }
+    var idx = Math.min(shortsIndex, list.length - 1);
+    if(startId){
+      list.forEach(function(v, i){ if(v.id === startId) idx = i; });
+    }
+    mountShort(idx);
+  }
+  function stopShortsPlayer(){
+    clearTimeout(shortsLoadTimer);
+    clearTimeout(shortsCentreTimer);
+    $("shortsMount").innerHTML = "";
+    $("shortsLoading").classList.add("hide");
+  }
+  function closeShorts(){
+    if(!shortsOpen) return;
+    stopShortsPlayer();
+    saveStats();
+    shortsOpen = false;
+    playingFlag = false;
+    currentId = null;
+    $("shortsView").classList.remove("open");
+    if(!$("watchView").classList.contains("open")){
+      $("homeView").classList.remove("hidden");
+    }
+  }
+  /* After parent-mode changes (category move, delete, import) the Shorts
+     list may have changed under the paused player: refresh it. */
+  function refreshShorts(){
+    if(!shortsOpen) return;
+    var list = shortsVideos();
+    if(!list.length){ showShortsEmpty(); return; }
+    var idx = -1;
+    list.forEach(function(v, i){ if(v.id === currentId) idx = i; });
+    if(idx === -1){
+      mountShort(Math.min(shortsIndex, list.length - 1));
+    } else {
+      shortsIndex = idx;
+      updateShortsMeta(list[idx], list);
+    }
+  }
+
   /* Player state via the IFrame API postMessage channel (enablejsapi=1 +
      the "listening" handshake in mountPlayer). States: 1 playing,
      2 paused, 3 buffering, 0 ended, -1 unstarted, 5 cued. Our controls
@@ -1401,6 +1762,36 @@
       state = data.info;
     }
     if(state === null) return;
+    if(shortsOpen){
+      if(state === 1){
+        playingFlag = true;
+        if(shortsUiPaused) setShortsPaused(false, false);
+      } else if(state === 2){
+        playingFlag = false;
+        if(!shortsUiPaused) setShortsPaused(true, false);
+      } else if(state === -1 || state === 5){
+        playingFlag = false;
+        if(!shortsUiPaused){
+          var waitShortId = currentId;
+          setTimeout(function(){
+            if(shortsOpen && currentId === waitShortId && !playingFlag && !shortsUiPaused && !timeUp){
+              setShortsPaused(true, false);
+            }
+          }, 1500);
+        }
+      } else if(state === 3){
+        playingFlag = false; /* buffering */
+      } else if(state === 0){
+        playingFlag = false;
+        var nowS = Date.now();
+        if(nowS - lastEndedAt < 4000) return;
+        lastEndedAt = nowS;
+        saveStats();
+        if(limitReached()){ showTimeUp(); return; }
+        nextShort(1, true); /* auto-advance, wrapping to the first */
+      }
+      return;
+    }
     if(state === 1){
       playingFlag = true;
       if(uiPaused) setUiPaused(false, false);
@@ -1450,16 +1841,24 @@
   function showTimeUp(){
     timeUp = true;
     playingFlag = false;
-    if(currentId) saveResume(true);
+    if(shortsOpen){ closeShorts(); activeCat = "all"; renderFeed(); }
+    else if(currentId) saveResume(true);
     stopPlayer();
     $("timeUpOverlay").classList.add("open");
   }
   setInterval(function(){
     if(currentId && !timeUp && document.visibilityState === "visible" &&
-       $("watchView").classList.contains("open")){
+       ($("watchView").classList.contains("open") || shortsOpen)){
       usedSeconds += 1;
       if(playingFlag){ recordWatchSecond(); currentPosition += 1; }
-      if(usedSeconds % 5 === 0){ saveUsage(); saveStats(); saveResume(true); }
+      if(usedSeconds % 5 === 0){
+        saveUsage(); saveStats();
+        if(!shortsOpen) saveResume(true); /* shorts have no resume point */
+      }
+      if(shortsOpen && currentDuration > 0){
+        $("shortsProgressFill").style.width =
+          Math.min(100, currentPosition / currentDuration * 100) + "%";
+      }
       if(limitReached()){ saveUsage(); saveStats(); showTimeUp(); }
     }
   }, 1000);
@@ -1607,7 +2006,8 @@
   }
 
   var CAT_COLORS = {study:"#1565c0", story:"#7b1fa2", rhyme:"#ef6c00",
-                    nasheed:"#00838f", english:"#2e7d32", colors:"#ad1457"};
+                    nasheed:"#00838f", english:"#2e7d32", colors:"#ad1457",
+                    shorts:"#ff0033"};
   var WEEKDAYS = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র", "শনি"];
   function compactTime(seconds){
     seconds = Math.max(0, Math.floor(seconds || 0));
@@ -1700,8 +2100,15 @@
     $("pList").innerHTML = videos.length ? videos.map(function(v){
       return '<div class="pitem">' + thumbImg(v.id) +
         '<div class="info"><b>' + esc(v.title) + '</b>' +
-        '<span>' + esc(metaLine(v)) + (v.fav ? ' <span class="fav-mark">⭐ প্রিয়</span>' : '') + '</span></div>' +
-        '<button class="del-btn" data-del="' + esc(v.id) + '">মুছুন</button></div>';
+        '<span>' + esc(v.channel || "") + (v.fav ? ' <span class="fav-mark">⭐ প্রিয়</span>' : '') + '</span></div>' +
+        '<button class="del-btn" data-del="' + esc(v.id) + '">মুছুন</button>' +
+        '<label class="pitem-cat">ভাগ বদলান:' +
+          '<select data-cat-for="' + esc(v.id) + '" aria-label="ভাগ বদলান: ' + esc(v.title) + '">' +
+          CATS.map(function(c){
+            return '<option value="' + c.key + '"' +
+              (v.cat === c.key ? ' selected' : '') + '>' + esc(c.label) + '</option>';
+          }).join("") +
+          '</select></label></div>';
     }).join("") : '<p style="color:var(--muted)">কোনো ভিডিও নেই। উপরে লিংক দিয়ে যোগ করুন, বা শুরুর ৬টা ফিরিয়ে আনুন।</p>';
   }
 
@@ -1710,6 +2117,11 @@
     $("parentOverlay").classList.add("open");
   }
   function askParent(){
+    if(shortsOpen && currentId && !shortsUiPaused){
+      sendCommand("pauseVideo");
+      playingFlag = false;
+      setShortsPaused(true, false);
+    }
     openPin(function(){
       $("timeUpOverlay").classList.remove("open");
       openParent();
@@ -1733,6 +2145,7 @@
      share params are cleaned from the URL right away so a reload does not
      ask again; cancelling the PIN keeps a banner on home for this visit. */
   var pendingShareId = null;
+  var pendingShareIsShorts = false;
 
   function sharedVideoIdFromUrl(){
     var params;
@@ -1740,10 +2153,12 @@
     catch(e){ return {id:null, hadParams:false}; }
     var hadParams = params.has("title") || params.has("text") || params.has("url");
     if(!hadParams) return {id:null, hadParams:false};
+    var combined = [params.get("url") || "", params.get("text") || "",
+                    params.get("title") || ""].join(" ");
     var id = extractId(params.get("url") || "") ||
              extractId(params.get("text") || "") ||
              extractId(params.get("title") || "");
-    return {id:id, hadParams:true};
+    return {id:id, hadParams:true, isShorts:/youtube\.com\/shorts\//i.test(combined)};
   }
   function cleanShareParams(){
     try{
@@ -1763,10 +2178,16 @@
   }
   function openSharedInParent(){
     var id = pendingShareId;
+    var wasShorts = pendingShareIsShorts;
     pendingShareId = null;
+    pendingShareIsShorts = false;
     updateShareBanner();
     openParent();
-    $("addLink").value = "https://www.youtube.com/watch?v=" + id;
+    /* Keep a shared Shorts link as a /shorts/ link so the add flow
+       auto-selects the শর্টস category. */
+    $("addLink").value = wasShorts
+      ? "https://www.youtube.com/shorts/" + id
+      : "https://www.youtube.com/watch?v=" + id;
     titleByHand = false;
     lookupLink();
     var head = $("addSectionTitle");
@@ -1791,6 +2212,7 @@
       return true;
     }
     pendingShareId = shared.id;
+    pendingShareIsShorts = !!shared.isShorts;
     updateShareBanner();
     askSharePin();
     return true;
@@ -1807,6 +2229,10 @@
   var autoChannel = "";      /* channel that came with that name */
   var titleByHand = false;   /* parent typed/edited the name themselves */
   var lookupSeq = 0;         /* ignores stale lookups after link changes */
+  var autoCatForId = null;   /* video id we already auto-picked শর্টস for */
+  function isShortsLink(text){
+    return /youtube\.com\/shorts\//i.test(text || "");
+  }
   var lookupTimer = null;
 
   function fetchVideoInfo(id){
@@ -1837,9 +2263,17 @@
     var id = extractId($("addLink").value);
     var seq = ++lookupSeq;
     if(!id){
+      autoCatForId = null;
       clearAutoTitle();
       setPreview(null);
       return;
+    }
+    /* A youtube.com/shorts/… link preselects the শর্টস category once;
+       the parent can still change it afterwards. */
+    if(isShortsLink($("addLink").value) && autoCatForId !== id){
+      autoCatForId = id;
+      $("addCat").value = "shorts";
+      toast("Shorts লিংক — “শর্টস” ভাগ বেছে দেওয়া হয়েছে");
     }
     if(id === autoForId && autoTitle) return; /* already filled for this link */
     clearAutoTitle();
@@ -1903,9 +2337,10 @@
       $("addLink").value = ""; $("addTitle").value = "";
       lookupSeq++;
       autoForId = null; autoTitle = ""; autoChannel = ""; titleByHand = false;
+      autoCatForId = null;
       setPreview(null);
       btn.disabled = false; btn.textContent = "ভিডিও যোগ করুন";
-      toast("ভিডিও যোগ হয়েছে ✓");
+      toast(cat === "shorts" ? "শর্টস যোগ হয়েছে ✓ শর্টস ট্যাবে চলবে" : "ভিডিও যোগ হয়েছে ✓");
     }
     if(title){
       /* Keep the channel that came with the auto lookup, even if the
@@ -1935,9 +2370,23 @@
     videos = videos.filter(function(v){ return v.id !== id; });
     if(resume && resume.id === id) clearResume();
     saveVideos();
-    if(currentId === id) closeWatch();
+    if(currentId === id && !shortsOpen) closeWatch();
     renderFeed(); renderParent();
     toast("ভিডিও মুছে ফেলা হয়েছে");
+  });
+
+  $("pList").addEventListener("change", function(e){
+    var sel = e.target.closest("select[data-cat-for]");
+    if(!sel) return;
+    var id = sel.getAttribute("data-cat-for");
+    var v = null;
+    videos.forEach(function(x){ if(x.id === id) v = x; });
+    if(!v) return;
+    v.cat = validCat(sel.value);
+    saveVideos();
+    renderFeed();
+    renderParent();
+    toast("“" + v.title + "” এখন “" + CAT_LABEL[v.cat] + "” ভাগে ✓");
   });
 
   $("restoreBtn").addEventListener("click", function(){
@@ -2149,7 +2598,7 @@
        auto-next is always on and repeat always off now. */
     saveVideos();
     if(resume && !videos.some(function(v){ return v.id === resume.id; })) clearResume();
-    if(currentId && !videos.some(function(v){ return v.id === currentId; })) closeWatch();
+    if(currentId && !shortsOpen && !videos.some(function(v){ return v.id === currentId; })) closeWatch();
     renderFeed();
     renderParent();
     var msg = importMode === "replace"
@@ -2165,12 +2614,14 @@
     $("parentOverlay").classList.remove("open");
     if(timeUp && !limitReached()) timeUp = false;
     renderFeed();
+    refreshShorts();
   });
 
   /* ---------- wiring ---------- */
   $("shareBannerBtn").addEventListener("click", askSharePin);
   $("shareBannerClose").addEventListener("click", function(){
     pendingShareId = null;
+    pendingShareIsShorts = false;
     updateShareBanner();
     toast("শেয়ার করা ভিডিওটা বাদ দেওয়া হয়েছে");
   });
@@ -2210,6 +2661,47 @@
     else setCat(nav);
   });
   $("logoBtn").addEventListener("click", function(){ setCat("all"); });
+
+  /* ---------- shorts wiring ---------- */
+  $("shortsFavBtn").addEventListener("click", function(){
+    if(currentId) toggleFav(currentId);
+  });
+  $("shortsNextBtn").addEventListener("click", function(){ nextShort(1); });
+  $("shortsPrevBtn").addEventListener("click", function(){ nextShort(-1); });
+  $("shortsEmptyParentBtn").addEventListener("click", askParent);
+  (function(){
+    var startX = 0, startY = 0, startT = 0, tracking = false;
+    var ctl = $("shortsCtl");
+    ctl.addEventListener("pointerdown", function(e){
+      tracking = true;
+      startX = e.clientX; startY = e.clientY; startT = Date.now();
+    });
+    ctl.addEventListener("pointerup", function(e){
+      if(!tracking) return;
+      tracking = false;
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      if(Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx)){
+        nextShort(dy < 0 ? 1 : -1); /* swipe up = next, down = previous */
+      } else if(Math.abs(dx) < 14 && Math.abs(dy) < 14 && Date.now() - startT < 500){
+        toggleShortsPlay(); /* tap = play/pause */
+      }
+    });
+    ctl.addEventListener("pointercancel", function(){ tracking = false; });
+    var lastWheelAt = 0;
+    $("shortsView").addEventListener("wheel", function(e){
+      if(!shortsOpen || Math.abs(e.deltaY) < 24) return;
+      var now = Date.now();
+      if(now - lastWheelAt < 700) return;
+      lastWheelAt = now;
+      nextShort(e.deltaY > 0 ? 1 : -1);
+    }, {passive:true});
+    document.addEventListener("keydown", function(e){
+      if(!shortsOpen) return;
+      if(document.querySelector(".overlay.open")) return;
+      if(e.key === "ArrowDown"){ e.preventDefault(); nextShort(1); }
+      else if(e.key === "ArrowUp"){ e.preventDefault(); nextShort(-1); }
+    });
+  })();
   $("parentBtn").addEventListener("click", askParent);
   $("timeUpParentBtn").addEventListener("click", askParent);
   $("backBtn").addEventListener("click", function(){ closeWatch(); renderFeed(); });
