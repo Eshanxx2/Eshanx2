@@ -2,6 +2,7 @@ package com.eshanxx2.emaneramszone;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -115,11 +116,34 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (savedInstanceState != null) {
+        String shared = sharedText(getIntent());
+        if (shared != null) {
+            webView.loadUrl(APP_URL + "?text=" + Uri.encode(shared));
+        } else if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl(APP_URL);
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String shared = sharedText(intent);
+        if (shared != null && webView != null) {
+            webView.loadUrl(APP_URL + "?text=" + Uri.encode(shared));
+        }
+    }
+
+    private String sharedText(Intent intent) {
+        if (intent != null && Intent.ACTION_SEND.equals(intent.getAction())) {
+            String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+            if (text != null && !text.trim().isEmpty()) {
+                return text.trim();
+            }
+        }
+        return null;
     }
 
     @Override
