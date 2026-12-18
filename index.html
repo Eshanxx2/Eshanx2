@@ -271,6 +271,65 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .hidden{display:none!important}
 
+  /* ---------- favorites / toggles / report / backup ---------- */
+  :root{--switch-off:#c9c9c9;--star:#ffb300}
+  @media (prefers-color-scheme:dark){:root{--switch-off:#4a4a4a}}
+  .chips{-webkit-overflow-scrolling:touch}
+  .card{position:relative}
+  .card-main{display:block;width:100%;text-align:left;padding:0}
+  .fav-btn{
+    position:absolute;top:8px;right:8px;width:46px;height:46px;border-radius:50%;
+    background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:3;
+  }
+  .fav-btn svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linejoin:round}
+  .fav-btn.on svg{fill:var(--star);stroke:var(--star)}
+  .fav-pill{
+    margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--chip);
+    border-radius:999px;padding:0 16px;font-weight:700;font-size:14.5px;min-height:44px;flex:none;
+  }
+  .fav-pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+  .fav-pill.on{background:var(--star);color:#3a2700}
+  .fav-pill.on svg{fill:currentColor}
+  .play-toggles{margin-top:14px;background:var(--bg2);border-radius:16px;padding:4px 14px}
+  .toggle-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 0;min-height:58px}
+  .toggle-row + .toggle-row{border-top:1px solid var(--line)}
+  .toggle-text{flex:1;min-width:0}
+  .toggle-text b{display:block;font-size:15.5px;line-height:1.35}
+  .toggle-text span{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:1px}
+  .switch{width:54px;height:32px;border-radius:999px;background:var(--switch-off);position:relative;flex:none;transition:background .2s}
+  .switch::after{
+    content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+    background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3);
+  }
+  .toggle-row[aria-checked="true"] .switch{background:var(--red)}
+  .toggle-row[aria-checked="true"] .switch::after{transform:translateX(22px)}
+  .toggle-row.dim{opacity:.55}
+  .toggle-note{color:var(--muted);font-size:13.5px;margin:8px 4px 0;line-height:1.5}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+  .stat-box{background:var(--bg2);border-radius:14px;padding:12px 6px;text-align:center}
+  .stat-box b{display:block;font-size:18px;line-height:1.3}
+  .stat-box span{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+  .report-head{font-weight:700;font-size:15px;margin:14px 0 2px}
+  .report-row{display:flex;gap:11px;align-items:center;padding:10px 2px;border-top:1px solid var(--line)}
+  .report-rank{
+    width:30px;height:30px;border-radius:50%;background:var(--chip);flex:none;
+    display:grid;place-items:center;font-weight:700;font-size:14px;
+  }
+  .report-row .r-title{flex:1;min-width:0;font-size:14.5px;font-weight:600;line-height:1.4;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .report-row .r-meta{color:var(--muted);font-size:13px;white-space:nowrap;text-align:right;line-height:1.45}
+  .secondary.armed{background:var(--red);color:#fff}
+  .seg{display:flex;background:var(--bg2);border-radius:999px;padding:4px;gap:4px;margin-bottom:12px}
+  .seg button{flex:1;border-radius:999px;font-weight:700;min-height:46px;color:var(--muted);font-size:14.5px;padding:0 6px}
+  .seg button.on{background:var(--chip-on);color:var(--chip-on-text)}
+  .seg-label{display:block;font-weight:700;margin-bottom:6px;font-size:15px}
+  .import-msg{min-height:24px;font-weight:600;line-height:1.55;margin:0 0 10px;font-size:14.5px}
+  .import-msg.err{color:var(--red)}
+  .import-msg.ok{color:#2e7d32}
+  @media (prefers-color-scheme:dark){.import-msg.ok{color:#81c784}}
+  #backupText{font-size:12.5px;line-height:1.5;word-break:break-all}
+  .pitem .fav-mark{color:#e69c00;font-weight:700}
+
   /* ---------- install app ---------- */
   .install-banner{
     display:flex;align-items:center;gap:12px;margin:12px 12px 4px;
@@ -334,8 +393,13 @@
 
   <nav class="chips wrap" id="chips" aria-label="ভাগ">
     <button class="chip on" data-cat="all">সব</button>
+    <button class="chip" data-cat="fav">⭐ প্রিয়</button>
     <button class="chip" data-cat="study">📚 পড়াশোনা</button>
     <button class="chip" data-cat="story">🌙 গল্প</button>
+    <button class="chip" data-cat="rhyme">🎵 ছড়া</button>
+    <button class="chip" data-cat="nasheed">🤲 নাশিদ ও দোয়া</button>
+    <button class="chip" data-cat="english">🔤 ইংরেজি</button>
+    <button class="chip" data-cat="colors">🎨 রং ও আকৃতি</button>
   </nav>
 
   <main class="wrap">
@@ -351,7 +415,7 @@
     <div class="feed" id="feed"></div>
     <div class="empty hidden" id="emptyState">
       <div class="face">🔍</div>
-      <h3>কোনো ভিডিও পাওয়া যায়নি</h3>
+      <h3 id="emptyTitle">কোনো ভিডিও পাওয়া যায়নি</h3>
       <p id="emptyText">এই ভাগে এখন কোনো ভিডিও নেই।<br>অভিভাবক মোড থেকে ভিডিও যোগ করা যাবে।</p>
     </div>
   </main>
@@ -379,11 +443,26 @@
     <div class="chan-row">
       <div class="avatar" id="watchAvatar"></div>
       <div><b id="watchChannel"></b><span id="watchCat"></span></div>
+      <button class="fav-pill" id="watchFavBtn" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        <span id="watchFavText">প্রিয় করুন</span>
+      </button>
     </div>
     <div class="nav-btns">
       <button class="btn-prev" id="prevBtn">‹ আগেরটা</button>
       <button class="btn-next" id="nextBtn">পরেরটা ›</button>
     </div>
+    <div class="play-toggles">
+      <button class="toggle-row" id="autoNextToggle" role="switch" aria-checked="true">
+        <span class="toggle-text"><b>অটো পরের ভিডিও</b><span>একটা শেষ হলে বেছে দেওয়া তালিকার পরেরটা নিজে চলবে</span></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+      <button class="toggle-row" id="repeatToggle" role="switch" aria-checked="false">
+        <span class="toggle-text"><b>রিপিট</b><span>একই ভিডিও শেষ হলেই আবার চলবে</span></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+    </div>
+    <p class="toggle-note hidden" id="repeatNote">রিপিট চালু আছে — তাই অটো পরের ভিডিও চলবে না, এই ভিডিওটাই বারবার চলবে।</p>
     <button class="stuck" id="stuckBtn">ভিডিও চলছে না বা আটকে গেছে? এখানে চাপ দাও</button>
   </div>
   <div class="upnext">
@@ -453,6 +532,10 @@
       <select id="addCat">
         <option value="study">📚 পড়াশোনা</option>
         <option value="story">🌙 গল্প</option>
+        <option value="rhyme">🎵 ছড়া</option>
+        <option value="nasheed">🤲 নাশিদ ও দোয়া</option>
+        <option value="english">🔤 ইংরেজি</option>
+        <option value="colors">🎨 রং ও আকৃতি</option>
       </select>
     </div>
     <button class="primary" id="addBtn">ভিডিও যোগ করুন</button>
@@ -471,6 +554,36 @@
     </div>
     <div class="usage-note" id="usageNote"></div>
     <button class="secondary" id="resetUsageBtn">আজকের দেখা সময় শূন্য করুন</button>
+
+    <h3 class="section-title">দেখার হিসাব</h3>
+    <div class="stat-grid">
+      <div class="stat-box"><b id="repTodayTime">০ মিনিট</b><span>আজ দেখা (আনুমানিক)</span></div>
+      <div class="stat-box"><b id="repTodayPlays">০</b><span>আজ চালানো হয়েছে</span></div>
+      <div class="stat-box"><b id="repTotalPlays">০</b><span>মোট চালানো (সবদিন)</span></div>
+    </div>
+    <div id="repList"></div>
+    <p class="hint" style="margin:12px 0 4px">সময়টা আনুমানিক — ভিডিও চলার সময় ধরে হিসাব করা হয়, থামিয়ে রাখলে সেই সময় ধরা হয় না।</p>
+    <button class="secondary" id="resetStatsBtn">দেখার হিসাব মুছে ফেলুন</button>
+
+    <h3 class="section-title">ভিডিও তালিকার ব্যাকআপ</h3>
+    <p class="hint" style="margin-bottom:12px">বেছে দেওয়া ভিডিও, প্রিয় চিহ্ন আর সেটিংস (সময়সীমা, অটো পরের ভিডিও, রিপিট) একটা ফাইলে সেভ করে রাখুন। ফোন বদলালে বা অন্য ফোনে একই তালিকা বসাতে এই ফাইলটাই কাজে লাগবে। PIN ব্যাকআপে যায় না।</p>
+    <button class="primary" id="exportBtn">ব্যাকআপ ফাইল ডাউনলোড করুন</button>
+    <button class="secondary" id="copyBackupBtn">ব্যাকআপ লেখা কপি করুন</button>
+    <div class="field" style="margin-top:14px">
+      <label for="backupText">ব্যাকআপ লেখা (কপি করে রাখতে, বা পেস্ট করে ফেরাতে)</label>
+      <textarea id="backupText" rows="4" placeholder="ডাউনলোড/কপি চাপলে এখানে ব্যাকআপ লেখা আসবে। ফেরানোর সময় আগের কপি করা লেখা এখানে পেস্ট করুন।" autocomplete="off" spellcheck="false"></textarea>
+    </div>
+    <div class="field">
+      <label for="importFile">অথবা ব্যাকআপ ফাইল বেছে নিন</label>
+      <input id="importFile" type="file" accept=".json,application/json,text/plain">
+    </div>
+    <span class="seg-label">ফেরানোর ধরন</span>
+    <div class="seg" id="importModeSeg" role="group" aria-label="ফেরানোর ধরন">
+      <button data-import-mode="merge" class="on">আগেরগুলো রেখে নতুন যোগ</button>
+      <button data-import-mode="replace">পুরো তালিকা বদলে ফেলুন</button>
+    </div>
+    <p class="import-msg" id="importMsg" role="status"></p>
+    <button class="primary" id="importBtn">ব্যাকআপ ফেরান</button>
 
     <h3 class="section-title">বেছে দেওয়া ভিডিও (<span id="pCount">০</span>টি)</h3>
     <div class="plist" id="pList"></div>
@@ -510,23 +623,48 @@
     {id:"uA8BGAW3sUw", title:"ময়নার জাদুর ঘুড়ি", channel:"ছোট্ট বন্ধু সিরাতুল", cat:"story", dur:"৩:২১"},
     {id:"9GRPJoRrHH8", title:"মিনির জাদুর মুকুট", channel:"ছোট্ট বন্ধু সিরাতুল", cat:"story", dur:"৪:০৪"}
   ];
-  var CAT_LABEL = {study:"পড়াশোনা", story:"গল্প"};
-  var LS = {videos:"bk_videos_v1", pin:"bk_pin_v1", limit:"bk_limit_v1", usage:"bk_usage_v1", installDismissed:"bk_install_dismissed_v1"};
+  var CATS = [
+    {key:"study",   label:"পড়াশোনা"},
+    {key:"story",   label:"গল্প"},
+    {key:"rhyme",   label:"ছড়া"},
+    {key:"nasheed", label:"নাশিদ ও দোয়া"},
+    {key:"english", label:"ইংরেজি"},
+    {key:"colors",  label:"রং ও আকৃতি"}
+  ];
+  var CAT_LABEL = {};
+  CATS.forEach(function(c){ CAT_LABEL[c.key] = c.label; });
+  function validCat(c){ return CAT_LABEL.hasOwnProperty(c) ? c : "study"; }
+  var LS = {videos:"bk_videos_v1", pin:"bk_pin_v1", limit:"bk_limit_v1", usage:"bk_usage_v1",
+            installDismissed:"bk_install_dismissed_v1", autoNext:"bk_auto_next_v1",
+            repeat:"bk_repeat_v1", stats:"bk_stats_v1"};
 
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
+  function normalizeVideo(v){
+    return {
+      id: String(v.id),
+      title: (typeof v.title === "string" && v.title.trim()) ? v.title : "নতুন ভিডিও",
+      channel: typeof v.channel === "string" ? v.channel : "",
+      cat: validCat(v.cat),
+      dur: typeof v.dur === "string" ? v.dur : "",
+      fav: !!v.fav
+    };
+  }
   function loadVideos(){
     var raw = lsGet(LS.videos);
-    if(raw === null) return DEFAULTS.slice();
+    if(raw === null) return DEFAULTS.map(normalizeVideo);
     try{
       var arr = JSON.parse(raw);
-      if(Array.isArray(arr)) return arr.filter(function(v){ return v && v.id; });
+      if(Array.isArray(arr)) return arr.filter(function(v){ return v && v.id; }).map(normalizeVideo);
     }catch(e){}
-    return DEFAULTS.slice();
+    return DEFAULTS.map(normalizeVideo);
   }
   var videos = loadVideos();
   var limitMin = parseInt(lsGet(LS.limit) || "0", 10) || 0;
+  /* Auto-next defaults ON (that was the previous behaviour); repeat OFF. */
+  var autoNext = lsGet(LS.autoNext) !== "0";
+  var repeatOn = lsGet(LS.repeat) === "1";
 
   function saveVideos(){ lsSet(LS.videos, JSON.stringify(videos)); }
 
@@ -543,6 +681,47 @@
   }
   var usedSeconds = loadUsage();
   function saveUsage(){ lsSet(LS.usage, JSON.stringify({date:todayKey(), seconds:usedSeconds})); }
+
+  /* ---------- watch report stats ----------
+     {days: {"2026-12-18": {seconds, plays, perVideo:{id:{plays,seconds,title}}}}}
+     Seconds are approximate: counted while the player reports "playing"
+     (or, if no state events arrive, while the watch page is open). */
+  function loadStats(){
+    try{
+      var s = JSON.parse(lsGet(LS.stats) || "null");
+      if(s && s.days && typeof s.days === "object") return s;
+    }catch(e){}
+    return {days:{}};
+  }
+  var stats = loadStats();
+  function saveStats(){
+    var keys = Object.keys(stats.days).sort();
+    while(keys.length > 60){ delete stats.days[keys.shift()]; }
+    lsSet(LS.stats, JSON.stringify(stats));
+  }
+  function statsToday(){
+    var k = todayKey();
+    if(!stats.days[k]) stats.days[k] = {seconds:0, plays:0, perVideo:{}};
+    var d = stats.days[k];
+    if(!d.perVideo) d.perVideo = {};
+    return d;
+  }
+  function recordPlay(v){
+    var d = statsToday();
+    d.plays = (d.plays || 0) + 1;
+    var pv = d.perVideo[v.id] || {plays:0, seconds:0, title:v.title};
+    pv.plays += 1;
+    pv.title = v.title;
+    d.perVideo[v.id] = pv;
+    saveStats();
+  }
+  function recordWatchSecond(){
+    if(!currentId) return;
+    var d = statsToday();
+    d.seconds = (d.seconds || 0) + 1;
+    var pv = d.perVideo[currentId];
+    if(pv) pv.seconds = (pv.seconds || 0) + 1;
+  }
 
   /* ---------- helpers ---------- */
   var $ = function(id){ return document.getElementById(id); };
@@ -610,9 +789,13 @@
   var currentId = null;
   var timeUp = false;
 
+  function metaLine(v){
+    return [v.channel || "", CAT_LABEL[v.cat] || ""].filter(function(s){ return s; }).join(" • ");
+  }
   function visibleVideos(){
     return videos.filter(function(v){
-      if(activeCat !== "all" && v.cat !== activeCat) return false;
+      if(activeCat === "fav" && !v.fav) return false;
+      if(activeCat !== "all" && activeCat !== "fav" && v.cat !== activeCat) return false;
       if(query){
         var hay = (v.title + " " + (v.channel||"")).toLowerCase();
         if(hay.indexOf(query.toLowerCase()) === -1) return false;
@@ -622,8 +805,10 @@
   }
 
   /* ---------- feed ---------- */
+  var STAR_PATH = "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z";
   function cardHTML(v){
-    return '<button class="card" data-open="' + esc(v.id) + '" aria-label="' + esc(v.title) + '">' +
+    return '<div class="card">' +
+      '<button class="card-main" data-open="' + esc(v.id) + '" aria-label="' + esc(v.title) + '">' +
       '<span class="thumb" style="display:block">' +
         thumbImg(v.id) +
         '<span class="bigplay"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>' +
@@ -631,10 +816,15 @@
         (v.dur ? '<span class="dur">' + esc(v.dur) + '</span>' : '') +
       '</span>' +
       '<span class="meta">' +
-        '<span class="avatar" style="background:' + avColor(v.channel) + '">' + esc((v.channel||"?").trim().charAt(0)) + '</span>' +
+        '<span class="avatar" style="background:' + avColor(v.channel) + '">' + esc((v.channel||"?").trim().charAt(0) || "?") + '</span>' +
         '<span><h3>' + esc(v.title) + '</h3>' +
-        '<p>' + esc(v.channel || "") + ' • ' + esc(CAT_LABEL[v.cat] || "") + '</p></span>' +
-      '</span></button>';
+        '<p>' + esc(metaLine(v)) + '</p></span>' +
+      '</span></button>' +
+      '<button class="fav-btn' + (v.fav ? " on" : "") + '" data-fav="' + esc(v.id) + '"' +
+        ' aria-pressed="' + (v.fav ? "true" : "false") + '"' +
+        ' aria-label="' + (v.fav ? "প্রিয় থেকে বাদ দিন: " : "প্রিয় করুন: ") + esc(v.title) + '">' +
+        '<svg viewBox="0 0 24 24"><path d="' + STAR_PATH + '"/></svg></button>' +
+      '</div>';
   }
 
   function renderFeed(){
@@ -642,9 +832,19 @@
     $("feed").innerHTML = list.map(cardHTML).join("");
     $("emptyState").classList.toggle("hidden", list.length > 0);
     if(list.length === 0){
-      $("emptyText").innerHTML = query
-        ? "“" + esc(query) + "” নামে বেছে দেওয়া ভিডিওর মধ্যে কিছু নেই।<br>অন্য নাম দিয়ে খুঁজে দেখো।"
-        : "এই ভাগে এখন কোনো ভিডিও নেই।<br>অভিভাবক মোড থেকে ভিডিও যোগ করা যাবে।";
+      if(query){
+        $("emptyTitle").textContent = "কোনো ভিডিও পাওয়া যায়নি";
+        $("emptyText").innerHTML = "“" + esc(query) + "” নামে বেছে দেওয়া ভিডিওর মধ্যে কিছু নেই।<br>অন্য নাম দিয়ে খুঁজে দেখো।";
+      } else if(activeCat === "fav"){
+        $("emptyTitle").textContent = "প্রিয় তালিকা এখনো খালি";
+        $("emptyText").innerHTML = "ভিডিওর ছবির ওপরের ⭐ তারাটায় চাপ দিলে<br>সেই ভিডিওটা এখানে আসবে।";
+      } else if(activeCat !== "all"){
+        $("emptyTitle").textContent = "“" + (CAT_LABEL[activeCat] || "") + "” ভাগে এখনো ভিডিও নেই";
+        $("emptyText").innerHTML = "অভিভাবক মোড থেকে এই ভাগে ভিডিও যোগ করা যাবে।";
+      } else {
+        $("emptyTitle").textContent = "কোনো ভিডিও নেই";
+        $("emptyText").innerHTML = "অভিভাবক মোড থেকে ভিডিও যোগ করা যাবে।";
+      }
     }
     document.querySelectorAll("#chips .chip").forEach(function(c){
       c.classList.toggle("on", c.getAttribute("data-cat") === activeCat);
@@ -664,10 +864,43 @@
   /* ---------- watch ---------- */
   var loadTimer = null;
 
+  /* Queue after `current`: walk the selected list starting from the video
+     after it (wrapping around to the top), same category first. Rotating
+     first means auto-next keeps moving forward through the category
+     instead of bouncing between the first two videos. */
   function orderedForNext(current){
-    var same = videos.filter(function(v){ return v.id !== current.id && v.cat === current.cat; });
-    var rest = videos.filter(function(v){ return v.id !== current.id && v.cat !== current.cat; });
+    var idx = videos.indexOf(current);
+    var rotated = [];
+    for(var i = 1; i < videos.length; i++) rotated.push(videos[(idx + i) % videos.length]);
+    var same = rotated.filter(function(v){ return v.cat === current.cat; });
+    var rest = rotated.filter(function(v){ return v.cat !== current.cat; });
     return same.concat(rest);
+  }
+
+  var playingFlag = false;
+  var lastEndedAt = 0;
+
+  function updateWatchFav(v){
+    var btn = $("watchFavBtn");
+    btn.classList.toggle("on", !!v.fav);
+    btn.setAttribute("aria-pressed", v.fav ? "true" : "false");
+    $("watchFavText").textContent = v.fav ? "প্রিয় করা আছে" : "প্রিয় করুন";
+  }
+  function toggleFav(id){
+    var v = null;
+    videos.forEach(function(x){ if(x.id === id) v = x; });
+    if(!v) return;
+    v.fav = !v.fav;
+    saveVideos();
+    renderFeed();
+    if(currentId === id) updateWatchFav(v);
+    toast(v.fav ? "প্রিয়তে যোগ হয়েছে ⭐" : "প্রিয় থেকে বাদ দেওয়া হয়েছে");
+  }
+  function updateToggleUI(){
+    $("autoNextToggle").setAttribute("aria-checked", autoNext ? "true" : "false");
+    $("repeatToggle").setAttribute("aria-checked", repeatOn ? "true" : "false");
+    $("autoNextToggle").classList.toggle("dim", repeatOn);
+    $("repeatNote").classList.toggle("hidden", !repeatOn);
   }
 
   function openWatch(id){
@@ -676,6 +909,8 @@
     if(!v) return;
     if(limitReached()){ showTimeUp(); return; }
     currentId = id;
+    playingFlag = true; /* autoplay intent; corrected by player state events */
+    recordPlay(v);
     $("homeView").classList.add("hidden");
     $("watchView").classList.add("open");
     window.scrollTo({top:0});
@@ -684,8 +919,10 @@
     $("watchChannel").textContent = v.channel || "";
     $("watchCat").textContent = CAT_LABEL[v.cat] || "";
     var av = $("watchAvatar");
-    av.textContent = (v.channel || "?").trim().charAt(0);
+    av.textContent = (v.channel || "?").trim().charAt(0) || "?";
     av.style.background = avColor(v.channel);
+    updateWatchFav(v);
+    updateToggleUI();
 
     var idx = videos.indexOf(v);
     $("prevBtn").disabled = idx <= 0;
@@ -697,7 +934,7 @@
         '<span class="row-thumb">' + thumbImg(u.id) +
         (u.dur ? '<span class="dur">' + esc(u.dur) + '</span>' : '') + '</span>' +
         '<span class="row-meta"><h4>' + esc(u.title) + '</h4>' +
-        '<p>' + esc(u.channel || "") + ' • ' + esc(CAT_LABEL[u.cat] || "") + '</p></span></button>';
+        '<p>' + esc(metaLine(u)) + '</p></span></button>';
     }).join("") : '<p style="padding:4px 14px;color:var(--muted)">আর কোনো ভিডিও নেই।</p>';
 
     mountPlayer(v.id);
@@ -754,6 +991,8 @@
   function closeWatch(){
     if(!$("watchView").classList.contains("open")) return;
     stopPlayer();
+    saveStats();
+    playingFlag = false;
     currentId = null;
     $("watchView").classList.remove("open");
     $("homeView").classList.remove("hidden");
@@ -766,19 +1005,41 @@
     if(next) openWatch(next.id);
   }
 
-  /* Auto-advance only within the selected list, via the player's own
-     postMessage state events (playerState 0 = ended). */
+  /* Player state via the IFrame API postMessage channel (enablejsapi=1 +
+     the "listening" handshake in mountPlayer). States: 1 playing,
+     2 paused, 3 buffering, 0 ended. On end: repeat wins over auto-next,
+     and neither runs past the daily limit. */
   window.addEventListener("message", function(e){
     if(!currentId || timeUp) return;
+    if(e.origin && e.origin.indexOf("youtube") === -1) return;
     if(typeof e.data !== "string") return;
     var data;
     try{ data = JSON.parse(e.data); }catch(err){ return; }
-    if(data && data.event === "infoDelivery" && data.info && data.info.playerState === 0){
-      var idx = -1;
-      videos.forEach(function(v,i){ if(v.id === currentId) idx = i; });
-      var next = videos[idx + 1];
-      if(next && !limitReached()) openWatch(next.id);
-      else if(limitReached()) showTimeUp();
+    if(!data) return;
+    var state = null;
+    if(data.event === "infoDelivery" && data.info && typeof data.info.playerState === "number"){
+      state = data.info.playerState;
+    } else if(data.event === "onStateChange" && typeof data.info === "number"){
+      state = data.info;
+    }
+    if(state === null) return;
+    if(state === 1){ playingFlag = true; return; }
+    if(state === 2 || state === 3){ playingFlag = false; return; }
+    if(state !== 0) return;
+    playingFlag = false;
+    /* The player can report "ended" more than once; act only once. */
+    var now = Date.now();
+    if(now - lastEndedAt < 4000) return;
+    lastEndedAt = now;
+    saveStats();
+    if(limitReached()){ showTimeUp(); return; }
+    if(repeatOn){ openWatch(currentId); return; }
+    if(autoNext){
+      var cur = null;
+      videos.forEach(function(v){ if(v.id === currentId) cur = v; });
+      if(!cur) return;
+      var queue = orderedForNext(cur);
+      if(queue.length) openWatch(queue[0].id);
     }
   });
 
@@ -788,6 +1049,7 @@
   }
   function showTimeUp(){
     timeUp = true;
+    playingFlag = false;
     stopPlayer();
     $("timeUpOverlay").classList.add("open");
   }
@@ -795,12 +1057,13 @@
     if(currentId && !timeUp && document.visibilityState === "visible" &&
        $("watchView").classList.contains("open")){
       usedSeconds += 1;
-      if(usedSeconds % 5 === 0) saveUsage();
-      if(limitReached()){ saveUsage(); showTimeUp(); }
+      if(playingFlag) recordWatchSecond();
+      if(usedSeconds % 5 === 0){ saveUsage(); saveStats(); }
+      if(limitReached()){ saveUsage(); saveStats(); showTimeUp(); }
     }
   }, 1000);
   document.addEventListener("visibilitychange", function(){
-    if(document.visibilityState === "hidden") saveUsage();
+    if(document.visibilityState === "hidden"){ saveUsage(); saveStats(); }
   });
 
   /* ---------- PIN ---------- */
@@ -886,6 +1149,46 @@
   $("pinClose").addEventListener("click", closePin);
 
   /* ---------- parent panel ---------- */
+  function formatApprox(seconds){
+    seconds = Math.max(0, Math.floor(seconds || 0));
+    if(seconds < 60) return seconds === 0 ? "০ মিনিট" : bn(seconds) + " সেকেন্ড";
+    var min = Math.floor(seconds / 60);
+    if(min < 60) return bn(min) + " মিনিট";
+    var h = Math.floor(min / 60), m = min % 60;
+    return bn(h) + " ঘণ্টা" + (m ? " " + bn(m) + " মিনিট" : "");
+  }
+
+  function renderReport(){
+    var today = stats.days[todayKey()] || {seconds:0, plays:0, perVideo:{}};
+    $("repTodayTime").textContent = formatApprox(today.seconds);
+    $("repTodayPlays").textContent = bn(today.plays || 0) + " বার";
+    var totalPlays = 0, agg = {};
+    Object.keys(stats.days).forEach(function(k){
+      var d = stats.days[k] || {};
+      totalPlays += d.plays || 0;
+      var pv = d.perVideo || {};
+      Object.keys(pv).forEach(function(id){
+        if(!agg[id]) agg[id] = {id:id, title:pv[id].title || "", plays:0, seconds:0};
+        agg[id].plays += pv[id].plays || 0;
+        agg[id].seconds += pv[id].seconds || 0;
+        if(pv[id].title) agg[id].title = pv[id].title;
+      });
+    });
+    /* Prefer the current title from the selected list when it still exists. */
+    videos.forEach(function(v){ if(agg[v.id]) agg[v.id].title = v.title; });
+    $("repTotalPlays").textContent = bn(totalPlays) + " বার";
+    var top = Object.keys(agg).map(function(id){ return agg[id]; })
+      .sort(function(a,b){ return (b.plays - a.plays) || (b.seconds - a.seconds); })
+      .slice(0, 5);
+    $("repList").innerHTML = top.length
+      ? '<p class="report-head">সবচেয়ে বেশি দেখা ভিডিও (সব মিলিয়ে)</p>' + top.map(function(r, i){
+          return '<div class="report-row"><span class="report-rank">' + bn(i + 1) + '</span>' +
+            '<span class="r-title">' + esc(r.title || "ভিডিও") + '</span>' +
+            '<span class="r-meta">' + bn(r.plays) + ' বার<br>প্রায় ' + formatApprox(r.seconds) + '</span></div>';
+        }).join("")
+      : '<p style="color:var(--muted);line-height:1.65;margin:10px 0 0">এখনো কোনো ভিডিও চালানো হয়নি। ভিডিও চালালেই এখানে হিসাব জমতে থাকবে।</p>';
+  }
+
   function renderParent(){
     updateInstallUI();
     $("pCount").textContent = bn(videos.length);
@@ -896,10 +1199,11 @@
         " মিনিট</b> — শেষ হলে ভিডিও থেমে “আজকের দেখা শেষ” স্ক্রিন আসবে। পরের দিন নিজে থেকেই আবার শুরু হবে।"
       : "এখন কোনো সময়সীমা নেই। আজ দেখা হয়েছে প্রায় <b>" + bn(usedMin) + " মিনিট</b>। " +
         "৪ বছরের বাচ্চার জন্য একবারে ২০–৩০ মিনিটের বেশি না দেখানোই ভালো।";
+    renderReport();
     $("pList").innerHTML = videos.length ? videos.map(function(v){
       return '<div class="pitem">' + thumbImg(v.id) +
         '<div class="info"><b>' + esc(v.title) + '</b>' +
-        '<span>' + esc(v.channel || "") + ' • ' + esc(CAT_LABEL[v.cat] || "") + '</span></div>' +
+        '<span>' + esc(metaLine(v)) + (v.fav ? ' <span class="fav-mark">⭐ প্রিয়</span>' : '') + '</span></div>' +
         '<button class="del-btn" data-del="' + esc(v.id) + '">মুছুন</button></div>';
     }).join("") : '<p style="color:var(--muted)">কোনো ভিডিও নেই। উপরে লিংক দিয়ে যোগ করুন, বা শুরুর ৬টা ফিরিয়ে আনুন।</p>';
   }
@@ -936,7 +1240,7 @@
     btn.textContent = "যোগ করা হচ্ছে…";
 
     function finish(name, channel){
-      videos.push({id:id, title:name || "নতুন ভিডিও", channel:channel || "", cat:cat, dur:""});
+      videos.push({id:id, title:name || "নতুন ভিডিও", channel:channel || "", cat:validCat(cat), dur:"", fav:false});
       saveVideos();
       renderFeed(); renderParent();
       $("addLink").value = ""; $("addTitle").value = "";
@@ -975,7 +1279,7 @@
     videos.forEach(function(v){ have[v.id] = true; });
     var added = 0;
     DEFAULTS.forEach(function(d){
-      if(!have[d.id]){ videos.push({id:d.id,title:d.title,channel:d.channel,cat:d.cat,dur:d.dur}); added++; }
+      if(!have[d.id]){ videos.push(normalizeVideo(d)); added++; }
     });
     saveVideos(); renderFeed(); renderParent();
     toast(added ? "শুরুর ভিডিও ফিরিয়ে আনা হয়েছে ✓" : "শুরুর ৬টাই এখনো আছে");
@@ -1003,6 +1307,200 @@
     toast("PIN বদলানো হয়েছে ✓");
   });
 
+  /* ---------- watch report reset ---------- */
+  $("resetStatsBtn").addEventListener("click", function(){
+    var btn = this;
+    if(!btn.classList.contains("armed")){
+      btn.classList.add("armed");
+      btn.textContent = "নিশ্চিত? পুরো হিসাব মুছে যাবে";
+      setTimeout(function(){
+        btn.classList.remove("armed");
+        btn.textContent = "দেখার হিসাব মুছে ফেলুন";
+      }, 3500);
+      return;
+    }
+    btn.classList.remove("armed");
+    btn.textContent = "দেখার হিসাব মুছে ফেলুন";
+    stats = {days:{}};
+    saveStats();
+    renderParent();
+    toast("দেখার হিসাব মুছে ফেলা হয়েছে");
+  });
+
+  /* ---------- backup export / import (never includes the PIN) ---------- */
+  var importMode = "merge";
+  var importArmed = false;
+
+  function buildBackup(){
+    return {
+      app: "Eman Eram's Zone",
+      type: "eman-eram-zone-backup",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      videos: videos.map(function(v){
+        return {id:v.id, title:v.title, channel:v.channel || "", cat:v.cat, dur:v.dur || "", fav:!!v.fav};
+      }),
+      settings: {limitMin:limitMin, autoNext:autoNext, repeat:repeatOn}
+    };
+  }
+  function backupText(){
+    var text = JSON.stringify(buildBackup(), null, 2);
+    $("backupText").value = text;
+    return text;
+  }
+  function setImportMsg(text, kind){
+    var el = $("importMsg");
+    el.textContent = text || "";
+    el.className = "import-msg" + (kind ? " " + kind : "");
+  }
+
+  $("exportBtn").addEventListener("click", function(){
+    var text = backupText();
+    var filename = "eman-eram-zone-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    try{
+      var blob = new Blob([text], {type:"application/json"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      toast("ব্যাকআপ ফাইল তৈরি হয়েছে ✓ যত্নে রাখুন");
+    }catch(e){
+      toast("ডাউনলোড হয়নি — নিচের লেখাটা কপি করে রাখুন");
+    }
+    setImportMsg("ব্যাকআপ তৈরি। ফাইল ডাউনলোড না হলে নিচের লেখাটা কপি করে রাখলেও চলবে।", "ok");
+  });
+
+  $("copyBackupBtn").addEventListener("click", function(){
+    var text = backupText();
+    function fallback(){
+      var ta = $("backupText");
+      ta.focus(); ta.select();
+      var ok = false;
+      try{ ok = document.execCommand("copy"); }catch(e){}
+      toast(ok ? "ব্যাকআপ লেখা কপি হয়েছে ✓" : "লেখাটা সিলেক্ট করা আছে — চেপে ধরে কপি করুন");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        toast("ব্যাকআপ লেখা কপি হয়েছে ✓");
+      }).catch(fallback);
+    } else fallback();
+  });
+
+  $("importModeSeg").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-import-mode]");
+    if(!btn) return;
+    importMode = btn.getAttribute("data-import-mode");
+    importArmed = false;
+    $("importBtn").textContent = "ব্যাকআপ ফেরান";
+    document.querySelectorAll("#importModeSeg button").forEach(function(b){
+      b.classList.toggle("on", b === btn);
+    });
+    setImportMsg(importMode === "replace"
+      ? "সাবধান: এখনকার পুরো তালিকা মুছে ব্যাকআপের তালিকা বসবে।"
+      : "এখনকার ভিডিও থাকবে, ব্যাকআপের নতুন ভিডিওগুলো যোগ হবে।", "");
+  });
+
+  $("importFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      $("backupText").value = String(reader.result || "");
+      setImportMsg("ফাইল পড়া হয়েছে ✓ এখন নিচের “ব্যাকআপ ফেরান” বোতামে চাপ দিন।", "ok");
+    };
+    reader.onerror = function(){
+      setImportMsg("ফাইলটা পড়া যায়নি। অন্য ফাইল বেছে দেখুন, বা লেখা পেস্ট করুন।", "err");
+    };
+    reader.readAsText(file);
+  });
+
+  function parseBackup(text){
+    var data;
+    try{ data = JSON.parse(text); }
+    catch(e){ throw new Error("লেখাটা পড়া যাচ্ছে না — এটা সঠিক ব্যাকআপ ফাইল/লেখা কিনা দেখুন।"); }
+    var raw = Array.isArray(data) ? data : (data && data.videos);
+    if(!Array.isArray(raw)) throw new Error("এই ব্যাকআপে ভিডিওর তালিকা পাওয়া যায়নি।");
+    var seen = {}, clean = [];
+    raw.forEach(function(v){
+      if(!v || typeof v.id !== "string" || !/^[A-Za-z0-9_-]{11}$/.test(v.id)) return;
+      if(seen[v.id]) return;
+      seen[v.id] = true;
+      clean.push(normalizeVideo(v));
+    });
+    if(!clean.length) throw new Error("ব্যাকআপে কোনো সঠিক ভিডিও পাওয়া যায়নি।");
+    return {videos:clean, settings:(data && data.settings) || {}};
+  }
+
+  $("importBtn").addEventListener("click", function(){
+    var text = $("backupText").value.trim();
+    if(!text){
+      setImportMsg("আগে ব্যাকআপ ফাইল বেছে নিন, বা ব্যাকআপ লেখা উপরের ঘরে পেস্ট করুন।", "err");
+      return;
+    }
+    var parsed;
+    try{ parsed = parseBackup(text); }
+    catch(e){ setImportMsg(e.message, "err"); return; }
+
+    if(importMode === "replace" && !importArmed){
+      importArmed = true;
+      this.textContent = "নিশ্চিত? আগের তালিকা মুছে ব্যাকআপ বসবে";
+      setImportMsg("আবার চাপ দিলে এখনকার " + bn(videos.length) + "টা ভিডিওর তালিকা মুছে ব্যাকআপের " +
+        bn(parsed.videos.length) + "টা ভিডিও বসবে।", "err");
+      var btn = this;
+      setTimeout(function(){
+        if(importArmed){
+          importArmed = false;
+          btn.textContent = "ব্যাকআপ ফেরান";
+        }
+      }, 5000);
+      return;
+    }
+    importArmed = false;
+    this.textContent = "ব্যাকআপ ফেরান";
+
+    var added = 0;
+    if(importMode === "replace"){
+      videos = parsed.videos;
+      added = videos.length;
+    } else {
+      var have = {};
+      videos.forEach(function(v){ have[v.id] = true; });
+      parsed.videos.forEach(function(v){
+        if(!have[v.id]){ videos.push(v); added++; }
+      });
+    }
+    /* Non-PIN settings, only when they look valid. */
+    var s = parsed.settings || {};
+    if([0,10,15,20,30,45,60].indexOf(s.limitMin) !== -1){
+      limitMin = s.limitMin;
+      lsSet(LS.limit, String(limitMin));
+    }
+    if(typeof s.autoNext === "boolean"){
+      autoNext = s.autoNext;
+      lsSet(LS.autoNext, autoNext ? "1" : "0");
+    }
+    if(typeof s.repeat === "boolean"){
+      repeatOn = s.repeat;
+      lsSet(LS.repeat, repeatOn ? "1" : "0");
+    }
+    saveVideos();
+    if(currentId && !videos.some(function(v){ return v.id === currentId; })) closeWatch();
+    renderFeed();
+    renderParent();
+    updateToggleUI();
+    var msg = importMode === "replace"
+      ? "ব্যাকআপ ফেরানো হয়েছে ✓ এখন মোট " + bn(videos.length) + "টা ভিডিও।"
+      : (added
+          ? bn(added) + "টা নতুন ভিডিও যোগ হয়েছে ✓ এখন মোট " + bn(videos.length) + "টা।"
+          : "ব্যাকআপের সব ভিডিও আগেই ছিল — নতুন কিছু যোগ হয়নি। মোট " + bn(videos.length) + "টা।");
+    setImportMsg(msg, "ok");
+    toast("ব্যাকআপ ফেরানো হয়েছে ✓");
+  });
+
   $("parentClose").addEventListener("click", function(){
     $("parentOverlay").classList.remove("open");
     if(timeUp && !limitReached()) timeUp = false;
@@ -1011,8 +1509,25 @@
 
   /* ---------- wiring ---------- */
   document.addEventListener("click", function(e){
+    var favBtn = e.target.closest("[data-fav]");
+    if(favBtn){ toggleFav(favBtn.getAttribute("data-fav")); return; }
     var card = e.target.closest("[data-open]");
     if(card) openWatch(card.getAttribute("data-open"));
+  });
+  $("watchFavBtn").addEventListener("click", function(){
+    if(currentId) toggleFav(currentId);
+  });
+  $("autoNextToggle").addEventListener("click", function(){
+    autoNext = !autoNext;
+    lsSet(LS.autoNext, autoNext ? "1" : "0");
+    updateToggleUI();
+    toast(autoNext ? "অটো পরের ভিডিও চালু ✓" : "অটো পরের ভিডিও বন্ধ");
+  });
+  $("repeatToggle").addEventListener("click", function(){
+    repeatOn = !repeatOn;
+    lsSet(LS.repeat, repeatOn ? "1" : "0");
+    updateToggleUI();
+    toast(repeatOn ? "রিপিট চালু — একই ভিডিও বারবার চলবে 🔁" : "রিপিট বন্ধ");
   });
   $("chips").addEventListener("click", function(e){
     var c = e.target.closest(".chip");
@@ -1127,6 +1642,7 @@
   });
 
   renderFeed();
+  updateToggleUI();
   updateInstallUI();
   if(limitReached()) showTimeUp();
 })();
