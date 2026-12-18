@@ -139,6 +139,13 @@
   #playerMount{position:absolute;inset:0;pointer-events:none}
   .player:fullscreen{width:100%;height:100%;max-height:none;aspect-ratio:auto;background:#000}
   .player:-webkit-full-screen{width:100%;height:100%;max-height:none;aspect-ratio:auto;background:#000}
+  /* Landscape on a phone (auto-rotated by the fullscreen button, or the
+     phone turned sideways): the player fills the whole screen height
+     even where the fullscreen API itself is unavailable (Android app),
+     so the video and our controls use the full landscape screen. */
+  @media (orientation:landscape) and (max-height:500px){
+    .player{height:100vh;height:100dvh;max-height:none;aspect-ratio:auto}
+  }
 
   /* ---------- custom player controls ---------- */
   .ctl{
@@ -146,19 +153,22 @@
     -webkit-user-select:none;user-select:none;touch-action:manipulation;
     -webkit-tap-highlight-color:transparent;
   }
-  /* While paused YouTube can still paint a suggested-video card at the
-     bottom centre of the embed even with controls=0. This shield fades
-     the lower part of the frame to near-black whenever our UI is in the
-     paused state, so that card is never visible; the centre play button
-     and the bottom bar sit on top of it. */
+  /* While paused YouTube can still paint a suggested-video thumbnail
+     card and its logo along the very bottom of the embed even with
+     controls=0. This shield covers that strip completely whenever our
+     UI is in the paused state: the bottom ~28% of the frame is solid
+     opaque black (no fade the card can show through), with a short
+     fade only above that solid strip. It never shows during playback.
+     The centre play button and our bottom bar sit on top of it and
+     stay visible and tappable. */
   .ctl-shield{
-    position:absolute;left:0;right:0;bottom:0;height:38%;pointer-events:none;
-    background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.96) 52%);
+    position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;z-index:0;
+    background:linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,.65) 26%,#000 39%,#000 100%);
     opacity:0;transition:opacity .25s;
   }
   .ctl.paused .ctl-shield{opacity:1}
   .ctl-centre{
-    position:absolute;top:50%;left:50%;width:78px;height:78px;border-radius:50%;
+    position:absolute;top:50%;left:50%;width:78px;height:78px;border-radius:50%;z-index:1;
     background:rgba(0,0,0,.55);display:grid;place-items:center;pointer-events:none;
     transform:translate(-50%,-50%) scale(.85);opacity:0;transition:opacity .2s,transform .2s;
   }
@@ -166,8 +176,8 @@
   .ctl-centre svg{width:36px;height:36px;fill:#fff}
   .ctl-centre .ic-play{margin-left:5px}
   .ctl-bottom{
-    position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:2px;
-    padding:30px 8px calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:2px;z-index:2;
+    padding:30px max(8px,env(safe-area-inset-right,0px)) calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(8px,env(safe-area-inset-left,0px));
     background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.78) 55%);
     transition:opacity .25s;cursor:default;
   }
@@ -1342,6 +1352,7 @@
     clearTimeout(controlsTimer);
     clearTimeout(centreTimer);
     scrubbing = false;
+    unlockLandscape(); /* back to portrait when leaving the video */
     if(document.fullscreenElement){
       try{ document.exitFullscreen(); }catch(e){}
     }
@@ -2268,23 +2279,87 @@
     applySeek(Math.min(1, Math.max(0, (currentPosition + step) / currentDuration)));
   });
 
-  /* Fullscreen the wrapper (not the iframe) so our controls stay. */
+  /* Fullscreen the wrapper (not the iframe) so our controls stay, and
+     auto-rotate to landscape like YouTube: entering fullscreen turns
+     the video sideways, leaving it turns it back upright. Rotation is
+     asked for two ways, both best-effort and silent on failure:
+     screen.orientation.lock() once fullscreen is in (browsers reject
+     it before that), and the Android app's native bridge
+     (window.AndroidApp.setLandscape) when present, since the app's
+     WebView may not honour orientation.lock. The bridge is called
+     even if the fullscreen request fails or is unsupported, so the
+     video still rotates inside the app; landscapeOn remembers that
+     state so the same button rotates back. */
+  var landscapeOn = false;
+  function nativeLandscape(on){
+    try{
+      if(window.AndroidApp && AndroidApp.setLandscape) AndroidApp.setLandscape(!!on);
+    }catch(e){}
+  }
+  function lockOrientation(){
+    try{
+      if(screen.orientation && screen.orientation.lock){
+        var p = screen.orientation.lock("landscape");
+        if(p && p.catch) p.catch(function(){});
+      }
+    }catch(e){}
+  }
+  function unlockLandscape(){
+    landscapeOn = false;
+    try{
+      if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    }catch(e){}
+    nativeLandscape(false);
+  }
   $("ctlFsBtn").addEventListener("click", function(){
     var box = $("playerBox");
-    try{
-      if(document.fullscreenElement || document.webkitFullscreenElement){
+    var inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if(inFs || landscapeOn){
+      /* Exit: rotate back upright, then leave fullscreen. */
+      unlockLandscape();
+      try{
         if(document.exitFullscreen) document.exitFullscreen();
         else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
-      } else if(box.requestFullscreen){
-        var p = box.requestFullscreen();
-        if(p && p.catch) p.catch(function(){ toast("ফুলস্ক্রিন করা যাচ্ছে না"); });
-      } else if(box.webkitRequestFullscreen){
-        box.webkitRequestFullscreen();
-      } else {
-        toast("এই ফোনে ফুলস্ক্রিন করা যাচ্ছে না");
+      }catch(e){}
+    } else {
+      /* Enter: rotate landscape (native bridge first, so it happens
+         even if fullscreen below fails), then go fullscreen and lock
+         the orientation once that request resolves. */
+      landscapeOn = true;
+      nativeLandscape(true);
+      try{
+        if(box.requestFullscreen){
+          var p = box.requestFullscreen();
+          if(p && p.then){
+            p.then(lockOrientation, function(){
+              if(window.AndroidApp){
+                lockOrientation();
+              } else {
+                unlockLandscape();
+                toast("ফুলস্ক্রিন করা যাচ্ছে না");
+              }
+            });
+          } else {
+            lockOrientation();
+          }
+        } else if(box.webkitRequestFullscreen){
+          box.webkitRequestFullscreen();
+          lockOrientation(); /* retried on fullscreenchange if too early */
+        } else {
+          lockOrientation();
+          if(!window.AndroidApp){
+            unlockLandscape();
+            toast("এই ফোনে ফুলস্ক্রিন করা যাচ্ছে না");
+          }
+        }
+      }catch(e){
+        if(window.AndroidApp){
+          lockOrientation();
+        } else {
+          unlockLandscape();
+          toast("ফুলস্ক্রিন করা যাচ্ছে না");
+        }
       }
-    }catch(e){
-      toast("ফুলস্ক্রিন করা যাচ্ছে না");
     }
     showControls();
   });
@@ -2293,6 +2368,12 @@
     $("ctlFsIcon").classList.toggle("hidden", fs);
     $("ctlFsExitIcon").classList.toggle("hidden", !fs);
     $("ctlFsBtn").setAttribute("aria-label", fs ? "ফুলস্ক্রিন থেকে বের হও" : "ফুলস্ক্রিন");
+    if(fs && landscapeOn){
+      lockOrientation();
+    } else if(!fs){
+      /* Left fullscreen any other way (back button, swipe): upright. */
+      unlockLandscape();
+    }
     showControls();
   }
   document.addEventListener("fullscreenchange", onFullscreenChange);
