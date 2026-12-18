@@ -4,7 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f0f0f">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eman Eram's Zone">
 <title>Eman Eram's Zone</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -264,6 +270,38 @@
   @media (prefers-color-scheme:dark){.toast{background:#f1f1f1;color:#0f0f0f}}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .hidden{display:none!important}
+
+  /* ---------- install app ---------- */
+  .install-banner{
+    display:flex;align-items:center;gap:12px;margin:12px 12px 4px;
+    background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;
+  }
+  @media (min-width:640px){.install-banner{margin:16px 16px 0}}
+  .install-banner .ib-icon{
+    width:44px;height:44px;border-radius:12px;background:var(--red);flex:none;
+    display:grid;place-items:center;
+  }
+  .install-banner .ib-icon svg{width:20px;height:20px;fill:#fff;margin-left:2px}
+  .install-banner .ib-text{flex:1;min-width:0}
+  .install-banner .ib-text b{display:block;font-size:15.5px;line-height:1.35}
+  .install-banner .ib-text span{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px}
+  .install-banner .ib-btn{
+    background:var(--red);color:#fff;font-weight:700;font-size:14.5px;
+    border-radius:999px;padding:0 18px;min-height:46px;flex:none;
+  }
+  .install-banner .ib-close{
+    width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    color:var(--muted);font-size:17px;flex:none;
+  }
+  @media (max-width:430px){
+    .install-banner{flex-wrap:wrap}
+    .install-banner .ib-btn{order:4;width:100%}
+  }
+  .install-box{background:var(--bg2);border-radius:14px;padding:16px;margin-bottom:6px}
+  .install-box p{margin:0 0 12px;line-height:1.65;font-size:15px;color:var(--muted)}
+  .install-box p b{color:var(--text)}
+  .install-box .primary{margin-top:0}
+  .install-box .installed-note{margin:0;font-weight:600;color:var(--text)}
 </style>
 </head>
 <body>
@@ -301,6 +339,15 @@
   </nav>
 
   <main class="wrap">
+    <div class="install-banner hidden" id="installBanner" role="region" aria-label="অ্যাপ ইনস্টল করুন">
+      <span class="ib-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      <span class="ib-text">
+        <b>Eman Eram's Zone অ্যাপ হিসেবে ইনস্টল করুন</b>
+        <span>হোম স্ক্রিনে আইকন থাকবে, বাচ্চা ওখান থেকেই খুলতে পারবে।</span>
+      </span>
+      <button class="ib-btn" id="installBannerBtn">অ্যাপ ইনস্টল করো</button>
+      <button class="ib-close" id="installBannerClose" aria-label="বন্ধ করুন">✕</button>
+    </div>
     <div class="feed" id="feed"></div>
     <div class="empty hidden" id="emptyState">
       <div class="face">🔍</div>
@@ -386,7 +433,13 @@
     </div>
     <p class="hint">এখান থেকে ভিডিও যোগ-বিয়োগ আর দেখার সময়সীমা ঠিক করুন। সবকিছু এই ফোনের ব্রাউজারেই সেভ থাকে — অন্য ফোনে খুললে এই বদলগুলো মিলবে না।</p>
 
-    <h3 class="section-title" style="margin-top:6px">নতুন ভিডিও যোগ করুন</h3>
+    <h3 class="section-title" style="margin-top:6px">ফোনে অ্যাপ হিসেবে ইনস্টল করুন</h3>
+    <div class="install-box" id="installBox">
+      <p id="installNote">ইনস্টল করলে <b>Eman Eram's Zone</b>-এর আইকন ফোনের হোম স্ক্রিনে থাকবে — অন্য অ্যাপের মতোই খোলা যাবে, ব্রাউজারের ঠিকানা লিখতে হবে না।</p>
+      <button class="primary" id="installBtn">অ্যাপ ইনস্টল করো</button>
+    </div>
+
+    <h3 class="section-title">নতুন ভিডিও যোগ করুন</h3>
     <div class="field">
       <label for="addLink">YouTube ভিডিওর লিংক</label>
       <input id="addLink" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
@@ -458,7 +511,7 @@
     {id:"9GRPJoRrHH8", title:"মিনির জাদুর মুকুট", channel:"ছোট্ট বন্ধু সিরাতুল", cat:"story", dur:"৪:০৪"}
   ];
   var CAT_LABEL = {study:"পড়াশোনা", story:"গল্প"};
-  var LS = {videos:"bk_videos_v1", pin:"bk_pin_v1", limit:"bk_limit_v1", usage:"bk_usage_v1"};
+  var LS = {videos:"bk_videos_v1", pin:"bk_pin_v1", limit:"bk_limit_v1", usage:"bk_usage_v1", installDismissed:"bk_install_dismissed_v1"};
 
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -801,6 +854,7 @@
 
   /* ---------- parent panel ---------- */
   function renderParent(){
+    updateInstallUI();
     $("pCount").textContent = bn(videos.length);
     $("limitSelect").value = String(limitMin);
     var usedMin = Math.floor(usedSeconds / 60);
@@ -961,9 +1015,91 @@
     query = ""; $("searchInput").value = ""; renderFeed(); $("searchInput").focus();
   });
 
+  /* ---------- install as app (PWA) ---------- */
+  var deferredInstallPrompt = null;
+
+  function isStandalone(){
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+
+  function updateInstallUI(){
+    var installed = isStandalone();
+    var dismissed = lsGet(LS.installDismissed) === "1";
+    /* Banner: only on the home feed (it lives inside homeView, so it is
+       never in the child's way during playback), only when the browser
+       offers an install prompt, and never after dismissal/install. */
+    $("installBanner").classList.toggle("hidden",
+      installed || dismissed || !deferredInstallPrompt);
+    /* Parent-mode button stays available for parents even if the banner
+       was dismissed; it explains the manual route when no prompt exists. */
+    var btn = $("installBtn"), note = $("installNote");
+    if(installed){
+      btn.classList.add("hidden");
+      note.innerHTML = "<b>ইতিমধ্যে ইনস্টল করা আছে ✓</b><br>হোম স্ক্রিনের আইকন থেকেই অ্যাপটা খোলা যাবে।";
+      note.classList.add("installed-note");
+    } else {
+      btn.classList.remove("hidden");
+      note.classList.remove("installed-note");
+      note.innerHTML = deferredInstallPrompt
+        ? "ইনস্টল করলে <b>Eman Eram's Zone</b>-এর আইকন ফোনের হোম স্ক্রিনে থাকবে — অন্য অ্যাপের মতোই খোলা যাবে, ব্রাউজারের ঠিকানা লিখতে হবে না।"
+        : "ইনস্টল করলে <b>Eman Eram's Zone</b>-এর আইকন ফোনের হোম স্ক্রিনে থাকবে। বোতামে কাজ না হলে ব্রাউজারের তিন-ডট মেনু থেকে <b>“Install app”</b> বা <b>“Add to Home screen”</b> বেছে নিন।";
+    }
+  }
+
+  function promptInstall(){
+    if(isStandalone()){ updateInstallUI(); return; }
+    if(!deferredInstallPrompt){
+      toast("ব্রাউজারের তিন-ডট মেনু থেকে “Install app” বা “Add to Home screen” বেছে নিন");
+      updateInstallUI();
+      return;
+    }
+    var promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    /* BeforeInstallPromptEvent's own install dialog (not window.prompt). */
+    var showInstallDialog = promptEvent.prompt.bind(promptEvent);
+    showInstallDialog();
+    if(promptEvent.userChoice && promptEvent.userChoice.then){
+      promptEvent.userChoice.then(function(choice){
+        if(choice && choice.outcome === "accepted"){
+          toast("অ্যাপ ইনস্টল হচ্ছে ✓ হোম স্ক্রিনে আইকন দেখুন");
+        }
+        updateInstallUI();
+      }).catch(function(){ updateInstallUI(); });
+    } else {
+      updateInstallUI();
+    }
+  }
+
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallUI();
+  });
+  window.addEventListener("appinstalled", function(){
+    deferredInstallPrompt = null;
+    lsSet(LS.installDismissed, "1");
+    updateInstallUI();
+    toast("ইনস্টল হয়ে গেছে ✓ হোম স্ক্রিনে আইকন দেখুন");
+  });
+  if(window.matchMedia){
+    var standaloneQuery = window.matchMedia("(display-mode: standalone)");
+    if(standaloneQuery.addEventListener) standaloneQuery.addEventListener("change", updateInstallUI);
+  }
+  $("installBannerBtn").addEventListener("click", promptInstall);
+  $("installBtn").addEventListener("click", promptInstall);
+  $("installBannerClose").addEventListener("click", function(){
+    lsSet(LS.installDismissed, "1");
+    updateInstallUI();
+  });
+
   renderFeed();
+  updateInstallUI();
   if(limitReached()) showTimeUp();
 })();
+</script>
+<script>
+  if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 </script>
 </body>
 </html>
