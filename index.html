@@ -131,16 +131,77 @@
   .player-shell{position:sticky;top:0;z-index:45;background:#000}
   .player{position:relative;aspect-ratio:16/9;background:#000;max-height:calc(100dvh - 120px);margin:0 auto;width:100%}
   @media (min-width:900px){.player{max-width:960px}}
-  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .pause-cover{
-    position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:1;
-    width:min(46%,360px);height:21%;min-height:40px;background:#000;color:#fff;
-    border-radius:12px;font-weight:600;font-size:13.5px;line-height:1.3;
-    display:grid;place-items:center;text-align:center;padding:4px 10px;
+  /* The YouTube iframe itself is never interactive: controls=0 removes
+     YouTube's own UI and pointer-events:none means nothing inside it
+     (suggested-video card on pause, logo, settings, link/share buttons)
+     can be tapped. All controls below are our own overlay. */
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+  #playerMount{position:absolute;inset:0;pointer-events:none}
+  .player:fullscreen{width:100%;height:100%;max-height:none;aspect-ratio:auto;background:#000}
+  .player:-webkit-full-screen{width:100%;height:100%;max-height:none;aspect-ratio:auto;background:#000}
+
+  /* ---------- custom player controls ---------- */
+  .ctl{
+    position:absolute;inset:0;z-index:3;cursor:pointer;color:#fff;
+    -webkit-user-select:none;user-select:none;touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
   }
+  /* While paused YouTube can still paint a suggested-video card at the
+     bottom centre of the embed even with controls=0. This shield fades
+     the lower part of the frame to near-black whenever our UI is in the
+     paused state, so that card is never visible; the centre play button
+     and the bottom bar sit on top of it. */
+  .ctl-shield{
+    position:absolute;left:0;right:0;bottom:0;height:38%;pointer-events:none;
+    background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.96) 52%);
+    opacity:0;transition:opacity .25s;
+  }
+  .ctl.paused .ctl-shield{opacity:1}
+  .ctl-centre{
+    position:absolute;top:50%;left:50%;width:78px;height:78px;border-radius:50%;
+    background:rgba(0,0,0,.55);display:grid;place-items:center;pointer-events:none;
+    transform:translate(-50%,-50%) scale(.85);opacity:0;transition:opacity .2s,transform .2s;
+  }
+  .ctl-centre.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .ctl-centre svg{width:36px;height:36px;fill:#fff}
+  .ctl-centre .ic-play{margin-left:5px}
+  .ctl-bottom{
+    position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:2px;
+    padding:30px 8px calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.78) 55%);
+    transition:opacity .25s;cursor:default;
+  }
+  .ctl.hide-controls .ctl-bottom{opacity:0;pointer-events:none}
+  .ctl-btn{
+    width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;
+  }
+  .ctl-btn:active{background:rgba(255,255,255,.18)}
+  .ctl-btn svg{width:27px;height:27px;fill:#fff}
+  .ctl-btn .ic-play{margin-left:3px}
+  .ctl-time{
+    font-size:13px;font-weight:600;white-space:nowrap;padding:0 4px;line-height:1;
+    text-shadow:0 1px 3px rgba(0,0,0,.8);
+  }
+  .seek{
+    flex:1;min-width:0;height:46px;display:flex;align-items:center;cursor:pointer;
+    touch-action:none;padding:0 6px;
+  }
+  .seek-track{
+    position:relative;flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,.35);
+  }
+  .seek-fill{
+    position:absolute;left:0;top:0;height:100%;width:0;border-radius:999px;background:var(--red);
+  }
+  .seek-knob{
+    position:absolute;top:50%;left:0;width:17px;height:17px;border-radius:50%;
+    background:var(--red);border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.55);
+    transform:translate(-50%,-50%);pointer-events:none;transition:transform .15s;
+  }
+  .seek.scrubbing .seek-knob{transform:translate(-50%,-50%) scale(1.3)}
+  .seek:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:10px}
   .player .loading{
     position:absolute;inset:0;display:grid;place-items:center;background:#000;color:#fff;
-    text-align:center;padding:20px;z-index:2;
+    text-align:center;padding:20px;z-index:5;
   }
   .player .loading.hide{display:none}
   .spinner{
@@ -499,13 +560,35 @@
         </div>
       </div>
       <div id="playerMount"></div>
-      <!-- YouTube shows a suggested-video card at the bottom centre of the
-           player while paused (rel=0 only limits it to the same channel;
-           it cannot be turned off). This cover hides that card whenever
-           the player reports "paused", so the child cannot tap through
-           to an unapproved video. It sits below the seek bar and away
-           from the centre play/pause button; tapping it resumes. -->
-      <button class="pause-cover hidden" id="pauseCover" aria-label="ভিডিও আবার চালাও">▶ মাঝখানে চাপ দাও</button>
+      <!-- Our own controls over a non-interactive controls=0 embed.
+           Tap the video to play/pause; the bottom bar has play/pause,
+           time, a draggable seek bar and fullscreen (of this wrapper,
+           so these controls stay in fullscreen too). -->
+      <div class="ctl" id="ctlLayer" aria-label="ভিডিওর কন্ট্রোল">
+        <div class="ctl-shield" aria-hidden="true"></div>
+        <div class="ctl-centre" id="ctlCentre" aria-hidden="true">
+          <svg class="ic-play hidden" id="ctlCentrePlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="ic-pause hidden" id="ctlCentrePause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </div>
+        <div class="ctl-bottom" id="ctlBottom">
+          <button class="ctl-btn" id="ctlPlayBtn" aria-label="থামাও">
+            <svg class="ic-play hidden" id="ctlPlayIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg class="ic-pause" id="ctlPauseIcon" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+          </button>
+          <span class="ctl-time" id="ctlTime">০:০০ / --:--</span>
+          <div class="seek" id="seekBar" role="slider" tabindex="0"
+               aria-label="ভিডিও এগিয়ে-পিছিয়ে নাও" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="seek-track" id="seekTrack">
+              <div class="seek-fill" id="seekFill"></div>
+              <div class="seek-knob" id="seekKnob"></div>
+            </div>
+          </div>
+          <button class="ctl-btn" id="ctlFsBtn" aria-label="ফুলস্ক্রিন">
+            <svg id="ctlFsIcon" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            <svg id="ctlFsExitIcon" class="hidden" viewBox="0 0 24 24"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="back-row">
@@ -1043,6 +1126,105 @@
   var playingFlag = false;
   var lastEndedAt = 0;
 
+  /* ---------- custom player controls ----------
+     The embed runs with controls=0 and pointer-events:none, so every
+     interaction is ours: tap to play/pause, seek bar, fullscreen of the
+     wrapper. uiPaused is the state our UI shows (set immediately on tap,
+     then confirmed by player state events) — unlike the old pause cover,
+     hiding YouTube's paused suggestion card no longer depends on a state
+     event arriving, because the shield follows uiPaused. */
+  var uiPaused = false;
+  var controlsTimer = null;
+  var centreTimer = null;
+  var scrubbing = false;
+  var scrubRatio = 0;
+
+  function sendCommand(func, args){
+    var frame = $("ytFrame");
+    if(frame && frame.contentWindow){
+      try{
+        frame.contentWindow.postMessage(
+          JSON.stringify({event:"command", func:func, args:args || []}), "*");
+      }catch(e){}
+    }
+  }
+  function updateSeekUI(){
+    var pos = scrubbing && currentDuration > 0
+      ? scrubRatio * currentDuration : currentPosition;
+    var ratio = currentDuration > 0
+      ? Math.min(1, Math.max(0, pos / currentDuration)) : 0;
+    $("seekFill").style.width = (ratio * 100) + "%";
+    $("seekKnob").style.left = (ratio * 100) + "%";
+    $("seekBar").setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+    $("ctlTime").textContent = formatClock(pos) + " / " +
+      (currentDuration > 0 ? formatClock(currentDuration) : "--:--");
+  }
+  function setCentreIcon(icon){ /* "play" | "pause" | null (hide) */
+    $("ctlCentrePlay").classList.toggle("hidden", icon !== "play");
+    $("ctlCentrePause").classList.toggle("hidden", icon !== "pause");
+    $("ctlCentre").classList.toggle("show", !!icon);
+  }
+  function flashCentre(icon, thenIcon){
+    clearTimeout(centreTimer);
+    setCentreIcon(icon);
+    centreTimer = setTimeout(function(){ setCentreIcon(thenIcon); }, 480);
+  }
+  function scheduleHideControls(){
+    clearTimeout(controlsTimer);
+    if(uiPaused) return;
+    controlsTimer = setTimeout(function(){
+      if(!uiPaused && !scrubbing) $("ctlLayer").classList.add("hide-controls");
+    }, 3000);
+  }
+  function showControls(){
+    $("ctlLayer").classList.remove("hide-controls");
+    scheduleHideControls();
+  }
+  /* Reflect play/pause in our UI right away (tap) or on player events. */
+  function setUiPaused(paused, flash){
+    uiPaused = paused;
+    $("ctlLayer").classList.toggle("paused", paused);
+    $("ctlPlayIcon").classList.toggle("hidden", !paused);
+    $("ctlPauseIcon").classList.toggle("hidden", paused);
+    $("ctlPlayBtn").setAttribute("aria-label", paused ? "চালাও" : "থামাও");
+    if(flash){
+      /* Big centre icon flashes the action just taken; while paused it
+         then settles into a persistent play button. */
+      flashCentre(paused ? "pause" : "play", paused ? "play" : null);
+    } else {
+      clearTimeout(centreTimer);
+      setCentreIcon(paused ? "play" : null);
+    }
+    showControls();
+    updateSeekUI();
+  }
+  function togglePlayPause(){
+    if(!currentId || timeUp) return;
+    if(uiPaused){
+      sendCommand("playVideo");
+      playingFlag = true;
+      setUiPaused(false, true);
+    } else {
+      sendCommand("pauseVideo");
+      playingFlag = false;
+      setUiPaused(true, true);
+      saveResume(true);
+    }
+  }
+  function resetControls(){
+    clearTimeout(controlsTimer);
+    clearTimeout(centreTimer);
+    scrubbing = false;
+    $("seekBar").classList.remove("scrubbing");
+    uiPaused = false;
+    $("ctlLayer").classList.remove("paused", "hide-controls");
+    $("ctlPlayIcon").classList.add("hidden");
+    $("ctlPauseIcon").classList.remove("hidden");
+    $("ctlPlayBtn").setAttribute("aria-label", "থামাও");
+    setCentreIcon(null);
+    updateSeekUI();
+  }
+
   function updateWatchFav(v){
     var btn = $("watchFavBtn");
     btn.classList.toggle("on", !!v.fav);
@@ -1108,7 +1290,7 @@
     $("loadSpinner").classList.remove("hidden");
     $("loadText").textContent = "ভিডিও আসছে… একটু অপেক্ষা করো";
     $("retryBtn").classList.add("hidden");
-    $("pauseCover").classList.add("hidden");
+    resetControls();
     mount.innerHTML = "";
 
     var iframe = document.createElement("iframe");
@@ -1118,17 +1300,23 @@
     iframe.setAttribute("allowfullscreen", "");
     iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
     /* Tap-to-play: the tap that opened this page is the user gesture, so
-       autoplay=1 starts inline with sound on Android. rel=0 limits end /
-       paused suggestions to the same channel (YouTube offers no way to
-       switch them off entirely — the pause cover hides the paused card),
-       iv_load_policy=3 hides annotations, modestbranding=1 trims branding,
-       and our own পরের ভিডিও list + always-on auto-next take over. */
+       autoplay=1 starts inline with sound on Android. controls=0 (plus
+       fs=0) removes YouTube's own UI entirely and the iframe is
+       pointer-events:none, so the paused suggested-video card, logo,
+       settings and link/share buttons can neither show as controls nor
+       be tapped; our overlay provides play/pause, seek and fullscreen,
+       and its paused shield covers the card YouTube may still paint.
+       rel=0 limits any end suggestions to the same channel,
+       iv_load_policy=3 hides annotations, modestbranding=1 trims
+       branding, and our own পরের ভিডিও list + always-on auto-next
+       take over when a video ends. */
     iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) +
-      "?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1&iv_load_policy=3" +
+      "?autoplay=1&controls=0&fs=0&rel=0&playsinline=1&modestbranding=1&enablejsapi=1&iv_load_policy=3" +
       (startAt && startAt >= 1 ? "&start=" + Math.floor(startAt) : "");
     iframe.addEventListener("load", function(){
       loading.classList.add("hide");
       clearTimeout(loadTimer);
+      showControls();
       try{
         iframe.contentWindow.postMessage(JSON.stringify({event:"listening", id:"bk", channel:"widget"}), "*");
       }catch(e){}
@@ -1151,7 +1339,12 @@
 
   function stopPlayer(){
     clearTimeout(loadTimer);
-    $("pauseCover").classList.add("hidden");
+    clearTimeout(controlsTimer);
+    clearTimeout(centreTimer);
+    scrubbing = false;
+    if(document.fullscreenElement){
+      try{ document.exitFullscreen(); }catch(e){}
+    }
     $("playerMount").innerHTML = "";
   }
 
@@ -1170,8 +1363,11 @@
 
   /* Player state via the IFrame API postMessage channel (enablejsapi=1 +
      the "listening" handshake in mountPlayer). States: 1 playing,
-     2 paused, 3 buffering, 0 ended. On end the next selected video always
-     starts (auto-next is permanently on), unless the daily limit is hit. */
+     2 paused, 3 buffering, 0 ended, -1 unstarted, 5 cued. Our controls
+     already reflect taps immediately; these events only correct the UI
+     when the player changes state on its own (e.g. autoplay blocked).
+     On end the next selected video always starts (auto-next is
+     permanently on), unless the daily limit is hit. */
   window.addEventListener("message", function(e){
     if(!currentId || timeUp) return;
     if(e.origin && e.origin.indexOf("youtube") === -1) return;
@@ -1181,26 +1377,44 @@
     if(!data) return;
     var state = null;
     if(data.event === "infoDelivery" && data.info){
-      /* Real playback position for resume, whenever the player sends it. */
-      if(typeof data.info.currentTime === "number" && data.info.currentTime >= 0){
+      /* Real playback position for resume + seek bar, whenever sent. */
+      if(!scrubbing && typeof data.info.currentTime === "number" && data.info.currentTime >= 0){
         currentPosition = data.info.currentTime;
       }
       if(typeof data.info.duration === "number" && data.info.duration > 0){
         currentDuration = data.info.duration;
       }
       if(typeof data.info.playerState === "number") state = data.info.playerState;
+      updateSeekUI();
     } else if(data.event === "onStateChange" && typeof data.info === "number"){
       state = data.info;
     }
     if(state === null) return;
-    if(state === 1){ playingFlag = true; $("pauseCover").classList.add("hidden"); return; }
-    if(state === 2){
-      playingFlag = false;
-      $("pauseCover").classList.remove("hidden"); /* hide YouTube's suggested card */
-      saveResume(true);
+    if(state === 1){
+      playingFlag = true;
+      if(uiPaused) setUiPaused(false, false);
       return;
     }
-    if(state === 3){ playingFlag = false; $("pauseCover").classList.add("hidden"); return; }
+    if(state === 2 || state === -1 || state === 5){
+      /* Paused / never started (autoplay blocked) / cued: show our play
+         button and the shield over YouTube's suggested card. Unstarted
+         also fires briefly before autoplay kicks in, so give it a
+         moment before flipping the UI to paused. */
+      playingFlag = false;
+      if(state === 2){
+        if(!uiPaused) setUiPaused(true, false);
+        saveResume(true);
+      } else if(!uiPaused){
+        var waitId = currentId;
+        setTimeout(function(){
+          if(currentId === waitId && !playingFlag && !uiPaused && !timeUp){
+            setUiPaused(true, false);
+          }
+        }, 1500);
+      }
+      return;
+    }
+    if(state === 3){ playingFlag = false; return; } /* buffering: keep UI as-is */
     if(state !== 0) return;
     playingFlag = false;
     /* The player can report "ended" more than once; act only once. */
@@ -1209,7 +1423,7 @@
     lastEndedAt = now;
     saveStats();
     clearResume(); /* finished: nothing left to resume */
-    $("pauseCover").classList.add("hidden");
+    setUiPaused(true, false); /* shield over any end-screen suggestions */
     if(limitReached()){ showTimeUp(); return; }
     var cur = null;
     videos.forEach(function(v){ if(v.id === currentId) cur = v; });
@@ -1238,6 +1452,12 @@
       if(limitReached()){ saveUsage(); saveStats(); showTimeUp(); }
     }
   }, 1000);
+  /* Keep the seek bar / time moving smoothly between player updates. */
+  setInterval(function(){
+    if(currentId && !scrubbing && $("watchView").classList.contains("open")){
+      updateSeekUI();
+    }
+  }, 250);
   document.addEventListener("visibilitychange", function(){
     if(document.visibilityState === "hidden"){
       saveUsage(); saveStats();
@@ -1983,15 +2203,100 @@
   $("timeUpParentBtn").addEventListener("click", askParent);
   $("backBtn").addEventListener("click", function(){ closeWatch(); renderFeed(); });
   $("retryBtn").addEventListener("click", retryPlayer);
-  $("pauseCover").addEventListener("click", function(){
-    var frame = $("ytFrame");
-    if(frame && frame.contentWindow){
-      try{
-        frame.contentWindow.postMessage(
-          JSON.stringify({event:"command", func:"playVideo", args:[]}), "*");
-      }catch(e){}
-    }
+
+  /* ---------- custom controls wiring ---------- */
+  /* Tap anywhere on the video toggles play/pause and brings the
+     controls back; the bottom bar stops its own taps from toggling. */
+  $("ctlLayer").addEventListener("click", function(){
+    togglePlayPause();
   });
+  $("ctlLayer").addEventListener("pointermove", function(e){
+    if(e.pointerType === "mouse" && !uiPaused) showControls();
+  });
+  $("ctlBottom").addEventListener("click", function(e){ e.stopPropagation(); });
+  $("ctlPlayBtn").addEventListener("click", function(){ togglePlayPause(); });
+
+  function seekRatioFromEvent(e){
+    var rect = $("seekTrack").getBoundingClientRect();
+    if(!rect.width) return 0;
+    return Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+  }
+  function applySeek(ratio){
+    if(currentDuration <= 0) return;
+    var target = ratio * currentDuration;
+    currentPosition = target;
+    sendCommand("seekTo", [target, true]);
+    updateSeekUI();
+    saveResume(true);
+    showControls();
+  }
+  var seekBar = $("seekBar");
+  seekBar.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    if(currentDuration <= 0) return;
+    scrubbing = true;
+    scrubRatio = seekRatioFromEvent(e);
+    seekBar.classList.add("scrubbing");
+    try{ seekBar.setPointerCapture(e.pointerId); }catch(err){}
+    showControls();
+    updateSeekUI();
+  });
+  seekBar.addEventListener("pointermove", function(e){
+    if(!scrubbing) return;
+    scrubRatio = seekRatioFromEvent(e);
+    updateSeekUI();
+  });
+  function endScrub(e){
+    if(!scrubbing) return;
+    scrubRatio = seekRatioFromEvent(e);
+    scrubbing = false;
+    seekBar.classList.remove("scrubbing");
+    applySeek(scrubRatio);
+  }
+  seekBar.addEventListener("pointerup", endScrub);
+  seekBar.addEventListener("pointercancel", function(){
+    scrubbing = false;
+    seekBar.classList.remove("scrubbing");
+    updateSeekUI();
+  });
+  seekBar.addEventListener("keydown", function(e){
+    if(currentDuration <= 0) return;
+    var step = e.key === "ArrowRight" ? 10 : (e.key === "ArrowLeft" ? -10 : 0);
+    if(!step) return;
+    e.preventDefault();
+    applySeek(Math.min(1, Math.max(0, (currentPosition + step) / currentDuration)));
+  });
+
+  /* Fullscreen the wrapper (not the iframe) so our controls stay. */
+  $("ctlFsBtn").addEventListener("click", function(){
+    var box = $("playerBox");
+    try{
+      if(document.fullscreenElement || document.webkitFullscreenElement){
+        if(document.exitFullscreen) document.exitFullscreen();
+        else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else if(box.requestFullscreen){
+        var p = box.requestFullscreen();
+        if(p && p.catch) p.catch(function(){ toast("ফুলস্ক্রিন করা যাচ্ছে না"); });
+      } else if(box.webkitRequestFullscreen){
+        box.webkitRequestFullscreen();
+      } else {
+        toast("এই ফোনে ফুলস্ক্রিন করা যাচ্ছে না");
+      }
+    }catch(e){
+      toast("ফুলস্ক্রিন করা যাচ্ছে না");
+    }
+    showControls();
+  });
+  function onFullscreenChange(){
+    var fs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    $("ctlFsIcon").classList.toggle("hidden", fs);
+    $("ctlFsExitIcon").classList.toggle("hidden", !fs);
+    $("ctlFsBtn").setAttribute("aria-label", fs ? "ফুলস্ক্রিন থেকে বের হও" : "ফুলস্ক্রিন");
+    showControls();
+  }
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", onFullscreenChange);
 
   $("searchToggle").addEventListener("click", function(){
     var row = $("searchRow");
