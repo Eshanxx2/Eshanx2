@@ -374,6 +374,71 @@
   .install-box p b{color:var(--text)}
   .install-box .primary{margin-top:0}
   .install-box .installed-note{margin:0;font-weight:600;color:var(--text)}
+
+  /* ---------- continue watching / shared video ---------- */
+  .continue-card,.share-banner{
+    display:flex;gap:14px;align-items:center;margin:12px 12px 4px;
+    background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;
+  }
+  @media (min-width:640px){.continue-card,.share-banner{margin:16px 16px 0}}
+  .continue-thumb{position:relative;width:132px;flex:none;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+  .continue-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .continue-thumb .cplay{position:absolute;inset:0;display:grid;place-items:center}
+  .continue-thumb .cplay span{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center}
+  .continue-thumb .cplay svg{width:17px;height:17px;fill:#fff;margin-left:2px}
+  .continue-info{flex:1;min-width:0}
+  .continue-info .c-label{font-size:12.5px;font-weight:700;color:var(--red);letter-spacing:.2px}
+  .continue-info b{display:block;font-size:15.5px;line-height:1.4;margin-top:2px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .continue-info span.c-pos{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.45}
+  .progress-track{height:5px;border-radius:999px;background:var(--line);margin-top:8px;overflow:hidden}
+  .progress-fill{height:100%;background:var(--red);border-radius:999px}
+  .continue-card{align-items:flex-start}
+  .continue-thumb{margin-top:20px}
+  .continue-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .continue-actions button{border-radius:999px;font-weight:700;font-size:13.5px;min-height:44px;padding:0 13px;white-space:nowrap}
+  .continue-actions .c-go{background:var(--red);color:#fff}
+  .continue-actions .c-alt{background:var(--chip)}
+  @media (max-width:520px){
+    .continue-card{flex-wrap:wrap}
+    .continue-thumb{width:112px}
+    .continue-actions{width:100%}
+    .continue-actions .c-go{flex:1}
+  }
+  .share-banner .sb-icon{
+    width:44px;height:44px;border-radius:12px;background:var(--red);flex:none;
+    display:grid;place-items:center;
+  }
+  .share-banner .sb-icon svg{width:22px;height:22px;fill:#fff}
+  .share-banner .sb-text{flex:1;min-width:0}
+  .share-banner .sb-text b{display:block;font-size:15.5px;line-height:1.35}
+  .share-banner .sb-text span{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px}
+  .share-banner .sb-btn{background:var(--red);color:#fff;font-weight:700;font-size:14.5px;border-radius:999px;padding:0 18px;min-height:46px;flex:none}
+  .share-banner .sb-close{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:17px;flex:none}
+  @media (max-width:430px){
+    .share-banner{flex-wrap:wrap}
+    .share-banner .sb-btn{order:4;width:100%}
+  }
+
+  /* ---------- weekly report ---------- */
+  .weekly-summary{color:var(--muted);line-height:1.6;font-size:14.5px;margin:4px 0 12px}
+  .weekly-summary b{color:var(--text)}
+  .week-chart{display:flex;gap:6px;align-items:stretch;background:var(--bg2);border-radius:14px;padding:14px 10px 10px}
+  .week-day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .week-val{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.25;text-align:center;min-height:15px;white-space:nowrap}
+  .week-day.today .week-val{color:var(--red)}
+  .week-bar-track{width:100%;max-width:38px;height:104px;display:flex;align-items:flex-end}
+  .week-bar{width:100%;border-radius:7px 7px 3px 3px;background:var(--switch-off);min-height:3px}
+  .week-day.has .week-bar{background:#f59e0b}
+  .week-day.today.has .week-bar{background:var(--red)}
+  .week-name{font-size:12.5px;font-weight:700;line-height:1.3;text-align:center}
+  .week-date{font-size:11px;color:var(--muted);line-height:1.25;text-align:center}
+  .cat-bar-row{margin-top:12px}
+  .cat-bar-head{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;line-height:1.45}
+  .cat-bar-head b{font-weight:700}
+  .cat-bar-head span{color:var(--muted);white-space:nowrap;font-size:13.5px}
+  .cat-bar-track{height:10px;border-radius:999px;background:var(--bg2);margin-top:5px;overflow:hidden}
+  .cat-bar-fill{height:100%;border-radius:999px;min-width:4px}
 </style>
 </head>
 <body>
@@ -416,6 +481,16 @@
   </nav>
 
   <main class="wrap">
+    <div class="share-banner hidden" id="shareBanner" role="region" aria-label="শেয়ার করা ভিডিও">
+      <span class="sb-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 16.08a2.9 2.9 0 0 0-1.96.77L8.91 12.7a3.27 3.27 0 0 0 0-1.39l7.12-4.11A2.99 2.99 0 1 0 15 5c0 .24.04.48.1.69l-7.05 4.04a2.99 2.99 0 1 0 0 4.54l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92z"/></svg></span>
+      <span class="sb-text">
+        <b>একটা ভিডিও শেয়ার করা হয়েছে</b>
+        <span id="shareBannerText">তালিকায় যোগ করতে অভিভাবকের PIN লাগবে।</span>
+      </span>
+      <button class="sb-btn" id="shareBannerBtn">PIN দিয়ে যোগ করুন</button>
+      <button class="sb-close" id="shareBannerClose" aria-label="শেয়ার করা ভিডিও বাদ দিন">✕</button>
+    </div>
+    <div class="continue-card hidden" id="continueCard" role="region" aria-label="যেখানে থেমেছিলে"></div>
     <div class="install-banner hidden" id="installBanner" role="region" aria-label="অ্যাপ ইনস্টল করুন">
       <span class="ib-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
       <span class="ib-text">
@@ -531,7 +606,8 @@
       <button class="primary" id="installBtn">অ্যাপ ইনস্টল করো</button>
     </div>
 
-    <h3 class="section-title">নতুন ভিডিও যোগ করুন</h3>
+    <h3 class="section-title" id="addSectionTitle">নতুন ভিডিও যোগ করুন</h3>
+    <p class="hint" style="margin-bottom:12px">YouTube থেকে শেয়ার করে Eman Eram's Zone-এ পাঠালেও ভিডিওটা এখানেই আসবে — PIN দেওয়ার পর ভাগ বেছে যোগ করলেই হবে।</p>
     <div class="field">
       <label for="addLink">YouTube ভিডিওর লিংক</label>
       <input id="addLink" type="url" inputmode="url" placeholder="লিংকটা এখানে পেস্ট করুন — নাম নিজে বসবে" autocomplete="off">
@@ -583,6 +659,9 @@
       <div class="stat-box"><b id="repTotalPlays">০</b><span>মোট চালানো (সবদিন)</span></div>
     </div>
     <div id="repList"></div>
+
+    <h3 class="section-title">সাপ্তাহিক রিপোর্ট (শেষ ৭ দিন)</h3>
+    <div id="weeklyReport"></div>
     <p class="hint" style="margin:12px 0 4px">সময়টা আনুমানিক — ভিডিও চলার সময় ধরে হিসাব করা হয়, থামিয়ে রাখলে সেই সময় ধরা হয় না।</p>
     <button class="secondary" id="resetStatsBtn">দেখার হিসাব মুছে ফেলুন</button>
 
@@ -657,7 +736,7 @@
   function validCat(c){ return CAT_LABEL.hasOwnProperty(c) ? c : "study"; }
   var LS = {videos:"bk_videos_v1", pin:"bk_pin_v1", limit:"bk_limit_v1", usage:"bk_usage_v1",
             installDismissed:"bk_install_dismissed_v1", autoNext:"bk_auto_next_v1",
-            repeat:"bk_repeat_v1", stats:"bk_stats_v1"};
+            repeat:"bk_repeat_v1", stats:"bk_stats_v1", resume:"bk_resume_v1"};
 
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -689,10 +768,10 @@
 
   function saveVideos(){ lsSet(LS.videos, JSON.stringify(videos)); }
 
-  function todayKey(){
-    var d = new Date();
+  function dateKeyFor(d){
     return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
   }
+  function todayKey(){ return dateKeyFor(new Date()); }
   function loadUsage(){
     try{
       var u = JSON.parse(lsGet(LS.usage) || "null");
@@ -733,6 +812,7 @@
     var pv = d.perVideo[v.id] || {plays:0, seconds:0, title:v.title};
     pv.plays += 1;
     pv.title = v.title;
+    pv.cat = v.cat; /* for the weekly category breakdown, even if later deleted */
     d.perVideo[v.id] = pv;
     saveStats();
   }
@@ -741,7 +821,67 @@
     var d = statsToday();
     d.seconds = (d.seconds || 0) + 1;
     var pv = d.perVideo[currentId];
-    if(pv) pv.seconds = (pv.seconds || 0) + 1;
+    if(pv){
+      pv.seconds = (pv.seconds || 0) + 1;
+      if(!pv.cat){
+        videos.forEach(function(v){ if(v.id === currentId) pv.cat = v.cat; });
+      }
+    }
+  }
+
+  /* ---------- resume where it stopped ----------
+     {id, time, duration, activeWatch, updatedAt}. activeWatch is true only
+     while the watch page is open, so reopening the app after it was closed
+     mid-video continues automatically, while a video the child left by
+     going back home just shows a "continue" card on the home feed. */
+  function loadResume(){
+    try{
+      var r = JSON.parse(lsGet(LS.resume) || "null");
+      if(r && typeof r.id === "string" && typeof r.time === "number") return r;
+    }catch(e){}
+    return null;
+  }
+  var resume = loadResume();
+  var currentPosition = 0; /* seconds into the current video (approx.) */
+  var currentDuration = 0;
+
+  function resumeVideo(){
+    if(!resume) return null;
+    var found = null;
+    videos.forEach(function(v){ if(v.id === resume.id) found = v; });
+    return found;
+  }
+  function resumeIsPartway(){
+    if(!resume || !resumeVideo()) return false;
+    if(resume.time < 10) return false;
+    if(resume.duration > 0 && resume.time >= resume.duration - 10) return false;
+    return true;
+  }
+  function clearResume(){
+    resume = null;
+    try{ localStorage.removeItem(LS.resume); }catch(e){}
+  }
+  function saveResume(activeWatch){
+    if(!currentId) return;
+    if(currentDuration > 0 && currentPosition >= currentDuration - 5){
+      clearResume();
+      return;
+    }
+    resume = {
+      id: currentId,
+      time: Math.max(0, Math.floor(currentPosition)),
+      duration: Math.floor(currentDuration || 0),
+      activeWatch: !!activeWatch,
+      updatedAt: Date.now()
+    };
+    lsSet(LS.resume, JSON.stringify(resume));
+  }
+  function formatClock(seconds){
+    seconds = Math.max(0, Math.floor(seconds || 0));
+    var h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+    var mm = h ? (m < 10 ? "0" + m : String(m)) : String(m);
+    var ss = s < 10 ? "0" + s : String(s);
+    return bn(h ? h + ":" + mm + ":" + ss : mm + ":" + ss);
   }
 
   /* ---------- helpers ---------- */
@@ -848,7 +988,36 @@
       '</div>';
   }
 
+  function renderContinue(){
+    var box = $("continueCard");
+    if(!resumeIsPartway() || query || activeCat !== "all"){
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+    var v = resumeVideo();
+    var pct = resume.duration > 0
+      ? Math.min(100, Math.max(2, Math.round(resume.time / resume.duration * 100))) : 0;
+    box.innerHTML =
+      '<span class="continue-thumb">' + thumbImg(v.id) +
+        '<span class="cplay"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span></span>' +
+      '<span class="continue-info">' +
+        '<span class="c-label">▶ যেখানে থেমেছিলে</span>' +
+        '<b>' + esc(v.title) + '</b>' +
+        '<span class="c-pos">' + formatClock(resume.time) + ' থেকে আবার চলবে' +
+          (resume.duration > 0 ? ' (মোট ' + formatClock(resume.duration) + ')' : '') + '</span>' +
+        (pct ? '<span class="progress-track" style="display:block"><span class="progress-fill" style="display:block;width:' + pct + '%"></span></span>' : '') +
+        '<span class="continue-actions">' +
+          '<button class="c-go" data-continue-play="' + esc(v.id) + '">ওখান থেকে চালাও</button>' +
+          '<button class="c-alt" data-continue-restart="' + esc(v.id) + '">শুরু থেকে</button>' +
+          '<button class="c-alt" data-continue-dismiss="1">বাদ দাও</button>' +
+        '</span>' +
+      '</span>';
+    box.classList.remove("hidden");
+  }
+
   function renderFeed(){
+    renderContinue();
     var list = visibleVideos();
     $("feed").innerHTML = list.map(cardHTML).join("");
     $("emptyState").classList.toggle("hidden", list.length > 0);
@@ -924,13 +1093,23 @@
     $("repeatNote").classList.toggle("hidden", !repeatOn);
   }
 
-  function openWatch(id){
+  function openWatch(id, opts){
+    opts = opts || {};
     var v = null;
     videos.forEach(function(x){ if(x.id === id) v = x; });
     if(!v) return;
     if(limitReached()){ showTimeUp(); return; }
+    /* Resume: an explicit start wins; otherwise reopening/tapping the
+       part-watched video continues from where it stopped. */
+    var startAt = 0;
+    if(typeof opts.startAt === "number") startAt = Math.max(0, Math.floor(opts.startAt));
+    else if(resume && resume.id === id && resumeIsPartway()) startAt = Math.floor(resume.time);
     currentId = id;
+    currentPosition = startAt;
+    currentDuration = (resume && resume.id === id && resume.duration) ? resume.duration : 0;
+    saveResume(true);
     playingFlag = true; /* autoplay intent; corrected by player state events */
+    if(startAt >= 10) toast("যেখানে থেমেছিলে, " + formatClock(startAt) + " থেকে চলছে ▶");
     recordPlay(v);
     $("homeView").classList.add("hidden");
     $("watchView").classList.add("open");
@@ -958,10 +1137,10 @@
         '<p>' + esc(metaLine(u)) + '</p></span></button>';
     }).join("") : '<p style="padding:4px 14px;color:var(--muted)">আর কোনো ভিডিও নেই।</p>';
 
-    mountPlayer(v.id);
+    mountPlayer(v.id, startAt);
   }
 
-  function mountPlayer(id){
+  function mountPlayer(id, startAt){
     var mount = $("playerMount");
     var loading = $("playerLoading");
     loading.classList.remove("hide");
@@ -980,7 +1159,8 @@
        autoplay=1 starts inline with sound on Android. rel=0 keeps the end
        screen to same-channel only, and our own পরের ভিডিও list takes over. */
     iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) +
-      "?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1&iv_load_policy=3";
+      "?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1&iv_load_policy=3" +
+      (startAt && startAt >= 1 ? "&start=" + Math.floor(startAt) : "");
     iframe.addEventListener("load", function(){
       loading.classList.add("hide");
       clearTimeout(loadTimer);
@@ -1001,7 +1181,7 @@
   }
 
   function retryPlayer(){
-    if(currentId) mountPlayer(currentId);
+    if(currentId) mountPlayer(currentId, currentPosition);
   }
 
   function stopPlayer(){
@@ -1011,6 +1191,9 @@
 
   function closeWatch(){
     if(!$("watchView").classList.contains("open")) return;
+    if(videos.some(function(v){ return v.id === currentId; })){
+      saveResume(false); /* left on purpose: home shows the continue card */
+    }
     stopPlayer();
     saveStats();
     playingFlag = false;
@@ -1038,14 +1221,22 @@
     try{ data = JSON.parse(e.data); }catch(err){ return; }
     if(!data) return;
     var state = null;
-    if(data.event === "infoDelivery" && data.info && typeof data.info.playerState === "number"){
-      state = data.info.playerState;
+    if(data.event === "infoDelivery" && data.info){
+      /* Real playback position for resume, whenever the player sends it. */
+      if(typeof data.info.currentTime === "number" && data.info.currentTime >= 0){
+        currentPosition = data.info.currentTime;
+      }
+      if(typeof data.info.duration === "number" && data.info.duration > 0){
+        currentDuration = data.info.duration;
+      }
+      if(typeof data.info.playerState === "number") state = data.info.playerState;
     } else if(data.event === "onStateChange" && typeof data.info === "number"){
       state = data.info;
     }
     if(state === null) return;
     if(state === 1){ playingFlag = true; return; }
-    if(state === 2 || state === 3){ playingFlag = false; return; }
+    if(state === 2){ playingFlag = false; saveResume(true); return; }
+    if(state === 3){ playingFlag = false; return; }
     if(state !== 0) return;
     playingFlag = false;
     /* The player can report "ended" more than once; act only once. */
@@ -1053,8 +1244,9 @@
     if(now - lastEndedAt < 4000) return;
     lastEndedAt = now;
     saveStats();
+    clearResume(); /* finished: nothing left to resume */
     if(limitReached()){ showTimeUp(); return; }
-    if(repeatOn){ openWatch(currentId); return; }
+    if(repeatOn){ openWatch(currentId, {startAt:0}); return; }
     if(autoNext){
       var cur = null;
       videos.forEach(function(v){ if(v.id === currentId) cur = v; });
@@ -1071,6 +1263,7 @@
   function showTimeUp(){
     timeUp = true;
     playingFlag = false;
+    if(currentId) saveResume(true);
     stopPlayer();
     $("timeUpOverlay").classList.add("open");
   }
@@ -1078,13 +1271,20 @@
     if(currentId && !timeUp && document.visibilityState === "visible" &&
        $("watchView").classList.contains("open")){
       usedSeconds += 1;
-      if(playingFlag) recordWatchSecond();
-      if(usedSeconds % 5 === 0){ saveUsage(); saveStats(); }
+      if(playingFlag){ recordWatchSecond(); currentPosition += 1; }
+      if(usedSeconds % 5 === 0){ saveUsage(); saveStats(); saveResume(true); }
       if(limitReached()){ saveUsage(); saveStats(); showTimeUp(); }
     }
   }, 1000);
   document.addEventListener("visibilitychange", function(){
-    if(document.visibilityState === "hidden"){ saveUsage(); saveStats(); }
+    if(document.visibilityState === "hidden"){
+      saveUsage(); saveStats();
+      if(currentId && $("watchView").classList.contains("open")) saveResume(true);
+    }
+  });
+  window.addEventListener("pagehide", function(){
+    saveUsage(); saveStats();
+    if(currentId && $("watchView").classList.contains("open")) saveResume(true);
   });
 
   /* ---------- PIN ---------- */
@@ -1128,7 +1328,7 @@
     var btn = e.target.closest("button[data-key]");
     if(!btn) return;
     var k = btn.getAttribute("data-key");
-    if(k === "cancel"){ closePin(); return; }
+    if(k === "cancel"){ closePin(); if(limitReached()) showTimeUp(); return; }
     if(k === "back"){ pinBuffer = pinBuffer.slice(0,-1); renderDots(); return; }
     if(pinBuffer.length >= 4) return;
     pinBuffer += k;
@@ -1167,7 +1367,10 @@
       }
     })();
   });
-  $("pinClose").addEventListener("click", closePin);
+  $("pinClose").addEventListener("click", function(){
+    closePin();
+    if(limitReached() && !$("parentOverlay").classList.contains("open")) showTimeUp();
+  });
 
   /* ---------- parent panel ---------- */
   function formatApprox(seconds){
@@ -1210,6 +1413,85 @@
       : '<p style="color:var(--muted);line-height:1.65;margin:10px 0 0">এখনো কোনো ভিডিও চালানো হয়নি। ভিডিও চালালেই এখানে হিসাব জমতে থাকবে।</p>';
   }
 
+  var CAT_COLORS = {study:"#1565c0", story:"#7b1fa2", rhyme:"#ef6c00",
+                    nasheed:"#00838f", english:"#2e7d32", colors:"#ad1457"};
+  var WEEKDAYS = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র", "শনি"];
+  function compactTime(seconds){
+    seconds = Math.max(0, Math.floor(seconds || 0));
+    if(seconds === 0) return "০";
+    if(seconds < 60) return bn(seconds) + " সে.";
+    var min = Math.round(seconds / 60);
+    if(min < 60) return bn(min) + " মি.";
+    var h = Math.floor(min / 60), m = min % 60;
+    return bn(h) + " ঘ." + (m ? " " + bn(m) + " মি." : "");
+  }
+
+  /* Last 7 days (today included) from the existing per-day stats.
+     Category totals come from each day's per-video records: new records
+     carry their category; older ones are matched against the current
+     selected list, so old history is kept, not wiped. */
+  function renderWeekly(){
+    var box = $("weeklyReport");
+    if(!box) return;
+    var days = [], totalSeconds = 0, totalPlays = 0, maxSeconds = 0;
+    var catAgg = {};
+    CATS.forEach(function(c){ catAgg[c.key] = {key:c.key, seconds:0, plays:0}; });
+    var catOf = {};
+    videos.forEach(function(v){ catOf[v.id] = v.cat; });
+
+    for(var i = 6; i >= 0; i--){
+      var d = new Date();
+      d.setDate(d.getDate() - i);
+      var rec = stats.days[dateKeyFor(d)] || {seconds:0, plays:0, perVideo:{}};
+      var secs = rec.seconds || 0;
+      days.push({date:d, seconds:secs, plays:rec.plays || 0, isToday:i === 0});
+      totalSeconds += secs;
+      totalPlays += rec.plays || 0;
+      if(secs > maxSeconds) maxSeconds = secs;
+      var pv = rec.perVideo || {};
+      Object.keys(pv).forEach(function(id){
+        var cat = validCat(pv[id].cat || catOf[id] || "");
+        if(!pv[id].cat && !catOf[id]) return; /* old record, video long deleted */
+        catAgg[cat].seconds += pv[id].seconds || 0;
+        catAgg[cat].plays += pv[id].plays || 0;
+      });
+    }
+
+    var chart = '<div class="week-chart" role="img" aria-label="শেষ ৭ দিনে প্রতিদিন কতক্ষণ ভিডিও দেখা হয়েছে তার গ্রাফ">' +
+      days.map(function(day){
+        var pct = maxSeconds > 0 ? Math.max(3, Math.round(day.seconds / maxSeconds * 100)) : 3;
+        return '<div class="week-day' + (day.isToday ? " today" : "") + (day.seconds > 0 ? " has" : "") + '">' +
+          '<span class="week-val">' + compactTime(day.seconds) + '</span>' +
+          '<span class="week-bar-track"><span class="week-bar" style="height:' + pct + '%"></span></span>' +
+          '<span class="week-name">' + (day.isToday ? "আজ" : WEEKDAYS[day.date.getDay()]) + '</span>' +
+          '<span class="week-date">' + bn(day.date.getDate()) + "/" + bn(day.date.getMonth() + 1) + '</span>' +
+          '</div>';
+      }).join("") + '</div>';
+
+    var summary = totalSeconds > 0 || totalPlays > 0
+      ? '<p class="weekly-summary">শেষ ৭ দিনে মোট প্রায় <b>' + formatApprox(totalSeconds) + '</b> দেখা হয়েছে' +
+        ' (' + bn(totalPlays) + ' বার চালানো), দিনে গড়ে প্রায় <b>' +
+        formatApprox(Math.round(totalSeconds / 7)) + '</b>।</p>'
+      : '<p class="weekly-summary">শেষ ৭ দিনে এখনো কোনো ভিডিও দেখা হয়নি। ভিডিও চালালেই এখানে দিন অনুযায়ী গ্রাফ জমতে থাকবে।</p>';
+
+    var cats = CATS.map(function(c){ return catAgg[c.key]; })
+      .filter(function(c){ return c.seconds > 0 || c.plays > 0; })
+      .sort(function(a,b){ return (b.seconds - a.seconds) || (b.plays - a.plays); });
+    var catTotal = cats.reduce(function(sum,c){ return sum + c.seconds; }, 0);
+    var catHTML = "";
+    if(cats.length){
+      catHTML = '<p class="report-head">কোন ভাগ বেশি দেখা হয়েছে (শেষ ৭ দিন)</p>' + cats.map(function(c){
+        var pct = catTotal > 0 ? Math.max(4, Math.round(c.seconds / catTotal * 100)) : 4;
+        return '<div class="cat-bar-row">' +
+          '<div class="cat-bar-head"><b>' + esc(CAT_LABEL[c.key]) + '</b>' +
+          '<span>প্রায় ' + formatApprox(c.seconds) + ' • ' + bn(c.plays) + ' বার</span></div>' +
+          '<div class="cat-bar-track"><div class="cat-bar-fill" style="width:' + pct +
+            '%;background:' + (CAT_COLORS[c.key] || "var(--red)") + '"></div></div></div>';
+      }).join("");
+    }
+    box.innerHTML = summary + chart + catHTML;
+  }
+
   function renderParent(){
     updateInstallUI();
     $("pCount").textContent = bn(videos.length);
@@ -1221,6 +1503,7 @@
       : "এখন কোনো সময়সীমা নেই। আজ দেখা হয়েছে প্রায় <b>" + bn(usedMin) + " মিনিট</b>। " +
         "৪ বছরের বাচ্চার জন্য একবারে ২০–৩০ মিনিটের বেশি না দেখানোই ভালো।";
     renderReport();
+    renderWeekly();
     $("pList").innerHTML = videos.length ? videos.map(function(v){
       return '<div class="pitem">' + thumbImg(v.id) +
         '<div class="info"><b>' + esc(v.title) + '</b>' +
@@ -1247,6 +1530,77 @@
     if(m) return m[1];
     if(/^[A-Za-z0-9_-]{11}$/.test(text)) return text;
     return null;
+  }
+
+  /* ---------- add by sharing ----------
+     A shared YouTube link arrives as ?title=…&text=…&url=… (PWA share
+     target, or the Android wrapper appending the shared text). The video
+     is never added straight away: the parent PIN is asked first, then the
+     usual add form opens prefilled so the category can be chosen. The
+     share params are cleaned from the URL right away so a reload does not
+     ask again; cancelling the PIN keeps a banner on home for this visit. */
+  var pendingShareId = null;
+
+  function sharedVideoIdFromUrl(){
+    var params;
+    try{ params = new URLSearchParams(window.location.search); }
+    catch(e){ return {id:null, hadParams:false}; }
+    var hadParams = params.has("title") || params.has("text") || params.has("url");
+    if(!hadParams) return {id:null, hadParams:false};
+    var id = extractId(params.get("url") || "") ||
+             extractId(params.get("text") || "") ||
+             extractId(params.get("title") || "");
+    return {id:id, hadParams:true};
+  }
+  function cleanShareParams(){
+    try{
+      var url = new URL(window.location.pathname + window.location.search,
+        "https://example.invalid");
+      ["title", "text", "url"].forEach(function(k){ url.searchParams.delete(k); });
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }catch(e){}
+  }
+  function updateShareBanner(){
+    $("shareBanner").classList.toggle("hidden", !pendingShareId);
+    if(pendingShareId){
+      $("shareBannerText").textContent = videos.some(function(v){ return v.id === pendingShareId; })
+        ? "এই ভিডিওটা আগেই তালিকায় আছে। তবু দেখতে চাইলে PIN দিন।"
+        : "তালিকায় যোগ করতে অভিভাবকের PIN লাগবে।";
+    }
+  }
+  function openSharedInParent(){
+    var id = pendingShareId;
+    pendingShareId = null;
+    updateShareBanner();
+    openParent();
+    $("addLink").value = "https://www.youtube.com/watch?v=" + id;
+    titleByHand = false;
+    lookupLink();
+    var head = $("addSectionTitle");
+    if(head && head.scrollIntoView) head.scrollIntoView({block:"start"});
+    if(videos.some(function(v){ return v.id === id; })){
+      toast("এই ভিডিওটা আগেই তালিকায় আছে");
+    } else {
+      toast("শেয়ার করা ভিডিও এসেছে — ভাগ বেছে যোগ করুন");
+    }
+  }
+  function askSharePin(){
+    if(!pendingShareId) return;
+    openPin(openSharedInParent);
+  }
+  /* Returns true when a shared link was handled (so auto-resume waits). */
+  function handleSharedLink(){
+    var shared = sharedVideoIdFromUrl();
+    if(!shared.hadParams) return false;
+    cleanShareParams();
+    if(!shared.id){
+      toast("শেয়ার করা লিংকে YouTube ভিডিও পাওয়া যায়নি");
+      return true;
+    }
+    pendingShareId = shared.id;
+    updateShareBanner();
+    askSharePin();
+    return true;
   }
 
   /* ---------- auto title from link ----------
@@ -1386,6 +1740,7 @@
     }
     var id = btn.getAttribute("data-del");
     videos = videos.filter(function(v){ return v.id !== id; });
+    if(resume && resume.id === id) clearResume();
     saveVideos();
     if(currentId === id) closeWatch();
     renderFeed(); renderParent();
@@ -1606,6 +1961,7 @@
       lsSet(LS.repeat, repeatOn ? "1" : "0");
     }
     saveVideos();
+    if(resume && !videos.some(function(v){ return v.id === resume.id; })) clearResume();
     if(currentId && !videos.some(function(v){ return v.id === currentId; })) closeWatch();
     renderFeed();
     renderParent();
@@ -1626,7 +1982,28 @@
   });
 
   /* ---------- wiring ---------- */
+  $("shareBannerBtn").addEventListener("click", askSharePin);
+  $("shareBannerClose").addEventListener("click", function(){
+    pendingShareId = null;
+    updateShareBanner();
+    toast("শেয়ার করা ভিডিওটা বাদ দেওয়া হয়েছে");
+  });
   document.addEventListener("click", function(e){
+    var contPlay = e.target.closest("[data-continue-play]");
+    if(contPlay){ openWatch(contPlay.getAttribute("data-continue-play")); return; }
+    var contRestart = e.target.closest("[data-continue-restart]");
+    if(contRestart){
+      var rid = contRestart.getAttribute("data-continue-restart");
+      clearResume();
+      openWatch(rid, {startAt:0});
+      return;
+    }
+    if(e.target.closest("[data-continue-dismiss]")){
+      clearResume();
+      renderContinue();
+      toast("ঠিক আছে, ওটা আর দেখানো হবে না");
+      return;
+    }
     var favBtn = e.target.closest("[data-fav]");
     if(favBtn){ toggleFav(favBtn.getAttribute("data-fav")); return; }
     var card = e.target.closest("[data-open]");
@@ -1762,7 +2139,13 @@
   renderFeed();
   updateToggleUI();
   updateInstallUI();
-  if(limitReached()) showTimeUp();
+  /* A shared link asks for the parent PIN first; otherwise, if the app was
+     closed mid-video, reopening continues from where it stopped. */
+  var sharedHandled = handleSharedLink();
+  if(limitReached() && !sharedHandled) showTimeUp();
+  else if(!sharedHandled && resume && resume.activeWatch && resumeIsPartway()){
+    openWatch(resume.id, {startAt:resume.time});
+  }
 })();
 </script>
 <script>
