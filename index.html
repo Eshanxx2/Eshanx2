@@ -559,8 +559,41 @@
     for(var i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0;
     return AV_COLORS[h % AV_COLORS.length];
   }
-  function thumb(id){ return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; }
-  function thumbBig(id){ return "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg"; }
+  /* Thumbnails: try maxresdefault first, then hqdefault, then mqdefault.
+     For videos with no maxres thumbnail YouTube does not 404 — it serves a
+     small grey placeholder (120x90) that loads "successfully", so onerror
+     alone never fires and the grey box sticks. Detect that placeholder by
+     its naturalWidth on load and step down the chain. The step counter only
+     ever moves forward, so each size is tried at most once (no loops). */
+  var THUMB_STEPS = ["maxresdefault", "hqdefault", "mqdefault"];
+  function thumbUrl(id, step){
+    return "https://i.ytimg.com/vi/" + id + "/" + step + ".jpg";
+  }
+  function thumbImg(id){
+    return '<img src="' + thumbUrl(id, THUMB_STEPS[0]) + '" alt="" loading="lazy"' +
+      ' data-yt-thumb="' + esc(id) + '" data-thumb-step="0">';
+  }
+  function advanceThumb(img){
+    var step = parseInt(img.getAttribute("data-thumb-step") || "0", 10);
+    if(isNaN(step) || step >= THUMB_STEPS.length - 1) return;
+    step += 1;
+    img.setAttribute("data-thumb-step", String(step));
+    img.src = thumbUrl(img.getAttribute("data-yt-thumb"), THUMB_STEPS[step]);
+  }
+  function isThumbImg(node){
+    return node && node.tagName === "IMG" && node.hasAttribute("data-yt-thumb");
+  }
+  /* load/error do not bubble, so listen in the capture phase; this covers
+     every thumbnail (feed, next-video rows, parent list) however it was
+     rendered, including videos the parent added earlier. */
+  document.addEventListener("load", function(e){
+    if(isThumbImg(e.target) && e.target.naturalWidth > 0 && e.target.naturalWidth <= 120){
+      advanceThumb(e.target);
+    }
+  }, true);
+  document.addEventListener("error", function(e){
+    if(isThumbImg(e.target)) advanceThumb(e.target);
+  }, true);
 
   var toastTimer = null;
   function toast(msg){
@@ -592,7 +625,7 @@
   function cardHTML(v){
     return '<button class="card" data-open="' + esc(v.id) + '" aria-label="' + esc(v.title) + '">' +
       '<span class="thumb" style="display:block">' +
-        '<img src="' + thumbBig(v.id) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + thumb(v.id) + '\'">' +
+        thumbImg(v.id) +
         '<span class="bigplay"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>' +
         '<span class="cat">' + esc(CAT_LABEL[v.cat] || "") + '</span>' +
         (v.dur ? '<span class="dur">' + esc(v.dur) + '</span>' : '') +
@@ -661,7 +694,7 @@
     var up = orderedForNext(v);
     $("upNextList").innerHTML = up.length ? up.map(function(u){
       return '<button class="row-card" data-open="' + esc(u.id) + '">' +
-        '<span class="row-thumb"><img src="' + thumb(u.id) + '" alt="" loading="lazy">' +
+        '<span class="row-thumb">' + thumbImg(u.id) +
         (u.dur ? '<span class="dur">' + esc(u.dur) + '</span>' : '') + '</span>' +
         '<span class="row-meta"><h4>' + esc(u.title) + '</h4>' +
         '<p>' + esc(u.channel || "") + ' • ' + esc(CAT_LABEL[u.cat] || "") + '</p></span></button>';
@@ -864,7 +897,7 @@
       : "এখন কোনো সময়সীমা নেই। আজ দেখা হয়েছে প্রায় <b>" + bn(usedMin) + " মিনিট</b>। " +
         "৪ বছরের বাচ্চার জন্য একবারে ২০–৩০ মিনিটের বেশি না দেখানোই ভালো।";
     $("pList").innerHTML = videos.length ? videos.map(function(v){
-      return '<div class="pitem"><img src="' + thumb(v.id) + '" alt="">' +
+      return '<div class="pitem">' + thumbImg(v.id) +
         '<div class="info"><b>' + esc(v.title) + '</b>' +
         '<span>' + esc(v.channel || "") + ' • ' + esc(CAT_LABEL[v.cat] || "") + '</span></div>' +
         '<button class="del-btn" data-del="' + esc(v.id) + '">মুছুন</button></div>';
