@@ -242,6 +242,19 @@
     width:100%;background:var(--chip);font-weight:700;font-size:15.5px;
     border-radius:999px;min-height:50px;margin-top:10px;
   }
+  .link-preview{
+    display:flex;gap:12px;align-items:center;background:var(--bg2);
+    border:1px solid var(--line);border-radius:14px;padding:10px;margin:-4px 0 14px;
+  }
+  .link-preview img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;flex:none;background:#000}
+  .link-preview .lp-info{flex:1;min-width:0}
+  .link-preview b{display:block;font-size:14.5px;line-height:1.4;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .link-preview span{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px}
+  .link-preview .lp-status{font-weight:600}
+  .link-preview .lp-status.ok{color:#2e7d32}
+  .link-preview .lp-status.err{color:var(--red)}
+  @media (prefers-color-scheme:dark){.link-preview .lp-status.ok{color:#81c784}}
   .section-title{font-size:17px;margin:28px 0 10px}
   .plist{display:flex;flex-direction:column;gap:10px}
   .pitem{display:flex;gap:12px;align-items:center;background:var(--bg2);border-radius:14px;padding:10px}
@@ -521,11 +534,19 @@
     <h3 class="section-title">নতুন ভিডিও যোগ করুন</h3>
     <div class="field">
       <label for="addLink">YouTube ভিডিওর লিংক</label>
-      <input id="addLink" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
+      <input id="addLink" type="url" inputmode="url" placeholder="লিংকটা এখানে পেস্ট করুন — নাম নিজে বসবে" autocomplete="off">
+    </div>
+    <div class="link-preview hidden" id="linkPreview" aria-live="polite">
+      <img id="linkPreviewImg" alt="">
+      <div class="lp-info">
+        <b id="linkPreviewTitle"></b>
+        <span id="linkPreviewChannel"></span>
+        <span class="lp-status" id="linkPreviewStatus"></span>
+      </div>
     </div>
     <div class="field">
-      <label for="addTitle">ভিডিওর নাম (খালি রাখলে লিংক থেকে নেওয়া হবে)</label>
-      <input id="addTitle" type="text" placeholder="যেমন: অ আ ক খ শিখি" autocomplete="off">
+      <label for="addTitle">ভিডিওর নাম (লিংক দিলেই অটোমেটিক বসবে)</label>
+      <input id="addTitle" type="text" placeholder="লিংক দিলে নাম এখানে নিজে আসবে — চাইলে বদলাতে পারেন" autocomplete="off">
     </div>
     <div class="field">
       <label for="addCat">কোন ভাগে যাবে?</label>
@@ -1228,6 +1249,95 @@
     return null;
   }
 
+  /* ---------- auto title from link ----------
+     As soon as a YouTube link is pasted/typed, look the video up via
+     YouTube's public oEmbed endpoint and fill the name in automatically
+     (with a thumbnail preview so the parent can see it's the right
+     video). A name the parent typed or edited by hand is never
+     overwritten; clearing the name field lets the auto name back in. */
+  var autoForId = null;      /* video id the auto-filled name belongs to */
+  var autoTitle = "";        /* last name we filled in automatically */
+  var autoChannel = "";      /* channel that came with that name */
+  var titleByHand = false;   /* parent typed/edited the name themselves */
+  var lookupSeq = 0;         /* ignores stale lookups after link changes */
+  var lookupTimer = null;
+
+  function fetchVideoInfo(id){
+    return fetch("https://www.youtube.com/oembed?url=" +
+        encodeURIComponent("https://www.youtube.com/watch?v=" + id) + "&format=json")
+      .then(function(r){ if(!r.ok) throw new Error("bad"); return r.json(); });
+  }
+  function setPreview(id, title, channel, status, kind){
+    var box = $("linkPreview");
+    if(!id){ box.classList.add("hidden"); return; }
+    box.classList.remove("hidden");
+    var img = $("linkPreviewImg");
+    img.setAttribute("data-yt-thumb", id);
+    img.setAttribute("data-thumb-step", "0");
+    img.src = thumbUrl(id, THUMB_STEPS[0]);
+    $("linkPreviewTitle").textContent = title || "";
+    $("linkPreviewChannel").textContent = channel || "";
+    var st = $("linkPreviewStatus");
+    st.textContent = status || "";
+    st.className = "lp-status" + (kind ? " " + kind : "");
+  }
+  function clearAutoTitle(){
+    /* Only clear a name we filled in ourselves, never a hand-typed one. */
+    if(!titleByHand && $("addTitle").value === autoTitle) $("addTitle").value = "";
+    autoForId = null; autoTitle = ""; autoChannel = "";
+  }
+  function lookupLink(){
+    var id = extractId($("addLink").value);
+    var seq = ++lookupSeq;
+    if(!id){
+      clearAutoTitle();
+      setPreview(null);
+      return;
+    }
+    if(id === autoForId && autoTitle) return; /* already filled for this link */
+    clearAutoTitle();
+    var already = videos.some(function(v){ return v.id === id; });
+    setPreview(id, "", "", already ? "এই ভিডিওটা আগেই তালিকায় আছে" : "নাম খোঁজা হচ্ছে…",
+      already ? "err" : "");
+    fetchVideoInfo(id).then(function(j){
+      if(seq !== lookupSeq) return; /* link changed meanwhile */
+      autoForId = id;
+      autoTitle = j.title || "";
+      autoChannel = j.author_name || "";
+      if(autoTitle && !titleByHand){
+        $("addTitle").value = autoTitle;
+      }
+      setPreview(id, autoTitle, autoChannel,
+        already ? "এই ভিডিওটা আগেই তালিকায় আছে"
+          : (titleByHand ? "নাম আপনি নিজে লিখেছেন — ওটাই থাকবে" : "নাম অটোমেটিক বসানো হয়েছে ✓"),
+        already ? "err" : "ok");
+    }).catch(function(){
+      if(seq !== lookupSeq) return;
+      setPreview(id, "", "",
+        already ? "এই ভিডিওটা আগেই তালিকায় আছে"
+          : "নামটা আনা যায়নি — নিচে নিজে লিখে দিন, বা ইন্টারনেট দেখে আবার লিংকটা বসান",
+        "err");
+    });
+  }
+  $("addLink").addEventListener("input", function(){
+    clearTimeout(lookupTimer);
+    lookupTimer = setTimeout(lookupLink, 350);
+  });
+  $("addLink").addEventListener("paste", function(){
+    clearTimeout(lookupTimer);
+    lookupTimer = setTimeout(lookupLink, 50);
+  });
+  $("addTitle").addEventListener("input", function(){
+    /* Hand-edited (or cleared) names win over the auto name. Clearing the
+       field hands control back, so the auto name can fill in again. */
+    if(this.value.trim() === ""){
+      /* Left empty, the auto name is used on add (see addBtn handler). */
+      titleByHand = false;
+    } else {
+      titleByHand = this.value !== autoTitle;
+    }
+  });
+
   $("addBtn").addEventListener("click", function(){
     var link = $("addLink").value;
     var id = extractId(link);
@@ -1244,15 +1354,23 @@
       saveVideos();
       renderFeed(); renderParent();
       $("addLink").value = ""; $("addTitle").value = "";
+      lookupSeq++;
+      autoForId = null; autoTitle = ""; autoChannel = ""; titleByHand = false;
+      setPreview(null);
       btn.disabled = false; btn.textContent = "ভিডিও যোগ করুন";
       toast("ভিডিও যোগ হয়েছে ✓");
     }
-    if(title){ finish(title, ""); return; }
-    /* Ask YouTube's public oEmbed endpoint for the real title/channel.
-       If it fails (offline etc.), still add with a placeholder name the
-       parent can recognise from the thumbnail. */
-    fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id) + "&format=json")
-      .then(function(r){ if(!r.ok) throw new Error("bad"); return r.json(); })
+    if(title){
+      /* Keep the channel that came with the auto lookup, even if the
+         parent tweaked the name afterwards. */
+      finish(title, id === autoForId ? autoChannel : "");
+      return;
+    }
+    if(id === autoForId && autoTitle){ finish(autoTitle, autoChannel); return; }
+    /* Name not in yet (lookup still running or it failed): ask once more.
+       If that fails too (offline etc.), still add with a placeholder name
+       the parent can recognise from the thumbnail. */
+    fetchVideoInfo(id)
       .then(function(j){ finish(j.title, j.author_name); })
       .catch(function(){ finish("নতুন ভিডিও", ""); });
   });
