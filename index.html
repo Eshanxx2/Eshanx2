@@ -132,6 +132,12 @@
   .player{position:relative;aspect-ratio:16/9;background:#000;max-height:calc(100dvh - 120px);margin:0 auto;width:100%}
   @media (min-width:900px){.player{max-width:960px}}
   .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .pause-cover{
+    position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:1;
+    width:min(46%,360px);height:21%;min-height:40px;background:#000;color:#fff;
+    border-radius:12px;font-weight:600;font-size:13.5px;line-height:1.3;
+    display:grid;place-items:center;text-align:center;padding:4px 10px;
+  }
   .player .loading{
     position:absolute;inset:0;display:grid;place-items:center;background:#000;color:#fff;
     text-align:center;padding:20px;z-index:2;
@@ -155,19 +161,6 @@
   .chan-row .avatar{width:40px;height:40px;font-size:17px}
   .chan-row b{display:block;font-size:15.5px;line-height:1.3}
   .chan-row span{color:var(--muted);font-size:13px}
-  .nav-btns{display:flex;gap:10px;margin-top:16px}
-  .nav-btns button{
-    flex:1;border-radius:999px;font-weight:700;font-size:16px;min-height:52px;
-    display:flex;align-items:center;justify-content:center;gap:6px;
-  }
-  .btn-prev{background:var(--chip)}
-  .btn-prev:disabled{opacity:.4}
-  .btn-next{background:var(--red);color:#fff}
-  .btn-next:disabled{background:var(--chip);color:var(--muted)}
-  .stuck{
-    width:100%;margin-top:10px;color:var(--muted);font-size:14px;font-weight:600;
-    text-decoration:underline;text-underline-offset:3px;
-  }
   .upnext{max-width:960px;margin:0 auto;padding:10px 0 24px}
   .upnext h3{margin:8px 14px 4px;font-size:17px}
   .row-card{
@@ -303,21 +296,6 @@
   .fav-pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
   .fav-pill.on{background:var(--star);color:#3a2700}
   .fav-pill.on svg{fill:currentColor}
-  .play-toggles{margin-top:14px;background:var(--bg2);border-radius:16px;padding:4px 14px}
-  .toggle-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 0;min-height:58px}
-  .toggle-row + .toggle-row{border-top:1px solid var(--line)}
-  .toggle-text{flex:1;min-width:0}
-  .toggle-text b{display:block;font-size:15.5px;line-height:1.35}
-  .toggle-text span{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:1px}
-  .switch{width:54px;height:32px;border-radius:999px;background:var(--switch-off);position:relative;flex:none;transition:background .2s}
-  .switch::after{
-    content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
-    background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3);
-  }
-  .toggle-row[aria-checked="true"] .switch{background:var(--red)}
-  .toggle-row[aria-checked="true"] .switch::after{transform:translateX(22px)}
-  .toggle-row.dim{opacity:.55}
-  .toggle-note{color:var(--muted);font-size:13.5px;margin:8px 4px 0;line-height:1.5}
   .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
   .stat-box{background:var(--bg2);border-radius:14px;padding:12px 6px;text-align:center}
   .stat-box b{display:block;font-size:18px;line-height:1.3}
@@ -521,6 +499,13 @@
         </div>
       </div>
       <div id="playerMount"></div>
+      <!-- YouTube shows a suggested-video card at the bottom centre of the
+           player while paused (rel=0 only limits it to the same channel;
+           it cannot be turned off). This cover hides that card whenever
+           the player reports "paused", so the child cannot tap through
+           to an unapproved video. It sits below the seek bar and away
+           from the centre play/pause button; tapping it resumes. -->
+      <button class="pause-cover hidden" id="pauseCover" aria-label="ভিডিও আবার চালাও">▶ মাঝখানে চাপ দাও</button>
     </div>
   </div>
   <div class="back-row">
@@ -536,22 +521,6 @@
         <span id="watchFavText">প্রিয় করুন</span>
       </button>
     </div>
-    <div class="nav-btns">
-      <button class="btn-prev" id="prevBtn">‹ আগেরটা</button>
-      <button class="btn-next" id="nextBtn">পরেরটা ›</button>
-    </div>
-    <div class="play-toggles">
-      <button class="toggle-row" id="autoNextToggle" role="switch" aria-checked="true">
-        <span class="toggle-text"><b>অটো পরের ভিডিও</b><span>একটা শেষ হলে বেছে দেওয়া তালিকার পরেরটা নিজে চলবে</span></span>
-        <span class="switch" aria-hidden="true"></span>
-      </button>
-      <button class="toggle-row" id="repeatToggle" role="switch" aria-checked="false">
-        <span class="toggle-text"><b>রিপিট</b><span>একই ভিডিও শেষ হলেই আবার চলবে</span></span>
-        <span class="switch" aria-hidden="true"></span>
-      </button>
-    </div>
-    <p class="toggle-note hidden" id="repeatNote">রিপিট চালু আছে — তাই অটো পরের ভিডিও চলবে না, এই ভিডিওটাই বারবার চলবে।</p>
-    <button class="stuck" id="stuckBtn">ভিডিও চলছে না বা আটকে গেছে? এখানে চাপ দাও</button>
   </div>
   <div class="upnext">
     <h3>পরের ভিডিও</h3>
@@ -666,7 +635,7 @@
     <button class="secondary" id="resetStatsBtn">দেখার হিসাব মুছে ফেলুন</button>
 
     <h3 class="section-title">ভিডিও তালিকার ব্যাকআপ</h3>
-    <p class="hint" style="margin-bottom:12px">বেছে দেওয়া ভিডিও, প্রিয় চিহ্ন আর সেটিংস (সময়সীমা, অটো পরের ভিডিও, রিপিট) একটা ফাইলে সেভ করে রাখুন। ফোন বদলালে বা অন্য ফোনে একই তালিকা বসাতে এই ফাইলটাই কাজে লাগবে। PIN ব্যাকআপে যায় না।</p>
+    <p class="hint" style="margin-bottom:12px">বেছে দেওয়া ভিডিও, প্রিয় চিহ্ন আর সেটিংস (সময়সীমা) একটা ফাইলে সেভ করে রাখুন। ফোন বদলালে বা অন্য ফোনে একই তালিকা বসাতে এই ফাইলটাই কাজে লাগবে। PIN ব্যাকআপে যায় না।</p>
     <button class="primary" id="exportBtn">ব্যাকআপ ফাইল ডাউনলোড করুন</button>
     <button class="secondary" id="copyBackupBtn">ব্যাকআপ লেখা কপি করুন</button>
     <div class="field" style="margin-top:14px">
@@ -762,9 +731,13 @@
   }
   var videos = loadVideos();
   var limitMin = parseInt(lsGet(LS.limit) || "0", 10) || 0;
-  /* Auto-next defaults ON (that was the previous behaviour); repeat OFF. */
-  var autoNext = lsGet(LS.autoNext) !== "0";
-  var repeatOn = lsGet(LS.repeat) === "1";
+  /* Auto-next is permanently ON and repeat permanently OFF — there is no
+     toggle any more. Overwrite any older saved values so a phone that had
+     auto-next switched off (or repeat on) follows the same rule. */
+  var autoNext = true;
+  var repeatOn = false;
+  lsSet(LS.autoNext, "1");
+  lsSet(LS.repeat, "0");
 
   function saveVideos(){ lsSet(LS.videos, JSON.stringify(videos)); }
 
@@ -1086,13 +1059,6 @@
     if(currentId === id) updateWatchFav(v);
     toast(v.fav ? "প্রিয়তে যোগ হয়েছে ⭐" : "প্রিয় থেকে বাদ দেওয়া হয়েছে");
   }
-  function updateToggleUI(){
-    $("autoNextToggle").setAttribute("aria-checked", autoNext ? "true" : "false");
-    $("repeatToggle").setAttribute("aria-checked", repeatOn ? "true" : "false");
-    $("autoNextToggle").classList.toggle("dim", repeatOn);
-    $("repeatNote").classList.toggle("hidden", !repeatOn);
-  }
-
   function openWatch(id, opts){
     opts = opts || {};
     var v = null;
@@ -1122,11 +1088,6 @@
     av.textContent = (v.channel || "?").trim().charAt(0) || "?";
     av.style.background = avColor(v.channel);
     updateWatchFav(v);
-    updateToggleUI();
-
-    var idx = videos.indexOf(v);
-    $("prevBtn").disabled = idx <= 0;
-    $("nextBtn").disabled = idx >= videos.length - 1;
 
     var up = orderedForNext(v);
     $("upNextList").innerHTML = up.length ? up.map(function(u){
@@ -1147,6 +1108,7 @@
     $("loadSpinner").classList.remove("hidden");
     $("loadText").textContent = "ভিডিও আসছে… একটু অপেক্ষা করো";
     $("retryBtn").classList.add("hidden");
+    $("pauseCover").classList.add("hidden");
     mount.innerHTML = "";
 
     var iframe = document.createElement("iframe");
@@ -1156,8 +1118,11 @@
     iframe.setAttribute("allowfullscreen", "");
     iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
     /* Tap-to-play: the tap that opened this page is the user gesture, so
-       autoplay=1 starts inline with sound on Android. rel=0 keeps the end
-       screen to same-channel only, and our own পরের ভিডিও list takes over. */
+       autoplay=1 starts inline with sound on Android. rel=0 limits end /
+       paused suggestions to the same channel (YouTube offers no way to
+       switch them off entirely — the pause cover hides the paused card),
+       iv_load_policy=3 hides annotations, modestbranding=1 trims branding,
+       and our own পরের ভিডিও list + always-on auto-next take over. */
     iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) +
       "?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1&iv_load_policy=3" +
       (startAt && startAt >= 1 ? "&start=" + Math.floor(startAt) : "");
@@ -1186,6 +1151,7 @@
 
   function stopPlayer(){
     clearTimeout(loadTimer);
+    $("pauseCover").classList.add("hidden");
     $("playerMount").innerHTML = "";
   }
 
@@ -1202,17 +1168,10 @@
     $("homeView").classList.remove("hidden");
   }
 
-  function stepWatch(dir){
-    var idx = -1;
-    videos.forEach(function(v,i){ if(v.id === currentId) idx = i; });
-    var next = videos[idx + dir];
-    if(next) openWatch(next.id);
-  }
-
   /* Player state via the IFrame API postMessage channel (enablejsapi=1 +
      the "listening" handshake in mountPlayer). States: 1 playing,
-     2 paused, 3 buffering, 0 ended. On end: repeat wins over auto-next,
-     and neither runs past the daily limit. */
+     2 paused, 3 buffering, 0 ended. On end the next selected video always
+     starts (auto-next is permanently on), unless the daily limit is hit. */
   window.addEventListener("message", function(e){
     if(!currentId || timeUp) return;
     if(e.origin && e.origin.indexOf("youtube") === -1) return;
@@ -1234,9 +1193,14 @@
       state = data.info;
     }
     if(state === null) return;
-    if(state === 1){ playingFlag = true; return; }
-    if(state === 2){ playingFlag = false; saveResume(true); return; }
-    if(state === 3){ playingFlag = false; return; }
+    if(state === 1){ playingFlag = true; $("pauseCover").classList.add("hidden"); return; }
+    if(state === 2){
+      playingFlag = false;
+      $("pauseCover").classList.remove("hidden"); /* hide YouTube's suggested card */
+      saveResume(true);
+      return;
+    }
+    if(state === 3){ playingFlag = false; $("pauseCover").classList.add("hidden"); return; }
     if(state !== 0) return;
     playingFlag = false;
     /* The player can report "ended" more than once; act only once. */
@@ -1245,15 +1209,13 @@
     lastEndedAt = now;
     saveStats();
     clearResume(); /* finished: nothing left to resume */
+    $("pauseCover").classList.add("hidden");
     if(limitReached()){ showTimeUp(); return; }
-    if(repeatOn){ openWatch(currentId, {startAt:0}); return; }
-    if(autoNext){
-      var cur = null;
-      videos.forEach(function(v){ if(v.id === currentId) cur = v; });
-      if(!cur) return;
-      var queue = orderedForNext(cur);
-      if(queue.length) openWatch(queue[0].id);
-    }
+    var cur = null;
+    videos.forEach(function(v){ if(v.id === currentId) cur = v; });
+    if(!cur) return;
+    var queue = orderedForNext(cur);
+    if(queue.length) openWatch(queue[0].id);
   });
 
   /* ---------- watch-time limit ---------- */
@@ -1952,20 +1914,13 @@
       limitMin = s.limitMin;
       lsSet(LS.limit, String(limitMin));
     }
-    if(typeof s.autoNext === "boolean"){
-      autoNext = s.autoNext;
-      lsSet(LS.autoNext, autoNext ? "1" : "0");
-    }
-    if(typeof s.repeat === "boolean"){
-      repeatOn = s.repeat;
-      lsSet(LS.repeat, repeatOn ? "1" : "0");
-    }
+    /* s.autoNext / s.repeat in older backups are ignored on purpose:
+       auto-next is always on and repeat always off now. */
     saveVideos();
     if(resume && !videos.some(function(v){ return v.id === resume.id; })) clearResume();
     if(currentId && !videos.some(function(v){ return v.id === currentId; })) closeWatch();
     renderFeed();
     renderParent();
-    updateToggleUI();
     var msg = importMode === "replace"
       ? "ব্যাকআপ ফেরানো হয়েছে ✓ এখন মোট " + bn(videos.length) + "টা ভিডিও।"
       : (added
@@ -2012,18 +1967,6 @@
   $("watchFavBtn").addEventListener("click", function(){
     if(currentId) toggleFav(currentId);
   });
-  $("autoNextToggle").addEventListener("click", function(){
-    autoNext = !autoNext;
-    lsSet(LS.autoNext, autoNext ? "1" : "0");
-    updateToggleUI();
-    toast(autoNext ? "অটো পরের ভিডিও চালু ✓" : "অটো পরের ভিডিও বন্ধ");
-  });
-  $("repeatToggle").addEventListener("click", function(){
-    repeatOn = !repeatOn;
-    lsSet(LS.repeat, repeatOn ? "1" : "0");
-    updateToggleUI();
-    toast(repeatOn ? "রিপিট চালু — একই ভিডিও বারবার চলবে 🔁" : "রিপিট বন্ধ");
-  });
   $("chips").addEventListener("click", function(e){
     var c = e.target.closest(".chip");
     if(c) setCat(c.getAttribute("data-cat"));
@@ -2039,10 +1982,16 @@
   $("parentBtn").addEventListener("click", askParent);
   $("timeUpParentBtn").addEventListener("click", askParent);
   $("backBtn").addEventListener("click", function(){ closeWatch(); renderFeed(); });
-  $("prevBtn").addEventListener("click", function(){ stepWatch(-1); });
-  $("nextBtn").addEventListener("click", function(){ stepWatch(1); });
   $("retryBtn").addEventListener("click", retryPlayer);
-  $("stuckBtn").addEventListener("click", retryPlayer);
+  $("pauseCover").addEventListener("click", function(){
+    var frame = $("ytFrame");
+    if(frame && frame.contentWindow){
+      try{
+        frame.contentWindow.postMessage(
+          JSON.stringify({event:"command", func:"playVideo", args:[]}), "*");
+      }catch(e){}
+    }
+  });
 
   $("searchToggle").addEventListener("click", function(){
     var row = $("searchRow");
@@ -2137,7 +2086,6 @@
   });
 
   renderFeed();
-  updateToggleUI();
   updateInstallUI();
   /* A shared link asks for the parent PIN first; otherwise, if the app was
      closed mid-video, reopening continues from where it stopped. */
