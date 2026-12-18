@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>বাচ্চাদের ভিডিও</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --bg2:#f2f2f2; --card:#ffffff; --text:#0f0f0f; --muted:#606060;
+    --chip:#f2f2f2; --chip-on:#0f0f0f; --chip-on-text:#ffffff; --line:#e5e5e5;
+    --red:#ff0033; --red-dark:#d9002b; --bar:rgba(255,255,255,.96);
+    --shadow:0 1px 0 var(--line);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f0f0f; --bg2:#1f1f1f; --card:#0f0f0f; --text:#f1f1f1; --muted:#aaaaaa;
+      --chip:#272727; --chip-on:#f1f1f1; --chip-on-text:#0f0f0f; --line:#272727;
+      --bar:rgba(15,15,15,.96); --shadow:0 1px 0 var(--line);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
+    padding-bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+  input,select,textarea{font:inherit;color:var(--text)}
+  .wrap{max-width:1100px;margin:0 auto}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;background:var(--bar);backdrop-filter:blur(8px);
+    box-shadow:var(--shadow);
+  }
+  .topbar-in{display:flex;align-items:center;gap:8px;padding:6px 12px;min-height:56px}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px;letter-spacing:-.2px;padding:6px 4px;border-radius:10px;text-align:left}
+  .logo .play{
+    width:34px;height:24px;border-radius:6px;background:var(--red);flex:none;
+    display:grid;place-items:center;
+  }
+  .logo .play svg{width:13px;height:13px;fill:#fff;margin-left:2px}
+  .logo small{display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.1}
+  .spacer{flex:1}
+  .icon-btn{
+    width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;
+  }
+  .icon-btn:active{background:var(--chip)}
+  .icon-btn svg{width:24px;height:24px;fill:var(--text)}
+  .parent-btn{
+    display:flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;
+    padding:0 14px;font-weight:600;font-size:14px;min-height:40px;
+  }
+  .parent-btn svg{width:18px;height:18px;fill:var(--text)}
+  .search-row{display:none;padding:0 12px 10px}
+  .search-row.open{display:block}
+  .search-box{
+    display:flex;align-items:center;gap:8px;background:var(--bg2);
+    border:1px solid var(--line);border-radius:999px;padding:0 6px 0 16px;
+  }
+  .search-box svg{width:20px;height:20px;fill:var(--muted);flex:none}
+  .search-box input{flex:1;border:0;background:none;outline:none;min-height:44px;font-size:16px;min-width:0}
+  .search-box button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--muted)}
+
+  /* ---------- chips ---------- */
+  .chips{
+    position:sticky;top:56px;z-index:39;background:var(--bar);backdrop-filter:blur(8px);
+    display:flex;gap:8px;padding:10px 12px;overflow-x:auto;scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    background:var(--chip);border-radius:9px;padding:0 16px;font-weight:600;font-size:15px;
+    min-height:40px;white-space:nowrap;flex:none;
+  }
+  .chip.on{background:var(--chip-on);color:var(--chip-on-text)}
+
+  /* ---------- feed ---------- */
+  .feed{display:grid;grid-template-columns:1fr;gap:6px;padding:6px 0 20px}
+  @media (min-width:640px){.feed{grid-template-columns:1fr 1fr;gap:20px 16px;padding:16px}}
+  @media (min-width:980px){.feed{grid-template-columns:1fr 1fr 1fr}}
+  .card{display:block;width:100%;text-align:left;padding:0 0 14px;border-radius:0}
+  @media (min-width:640px){.card{padding-bottom:4px}}
+  .thumb{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+  @media (min-width:640px){.thumb{border-radius:12px}}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .dur{
+    position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.82);color:#fff;
+    font-size:13px;font-weight:600;padding:2px 7px;border-radius:6px;line-height:1.5;
+  }
+  .thumb .cat{
+    position:absolute;left:8px;bottom:8px;background:var(--red);color:#fff;
+    font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;line-height:1.6;
+  }
+  .thumb .bigplay{
+    position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+  }
+  .thumb .bigplay span{
+    width:62px;height:62px;border-radius:50%;background:rgba(0,0,0,.55);
+    display:grid;place-items:center;
+  }
+  .thumb .bigplay svg{width:26px;height:26px;fill:#fff;margin-left:4px}
+  .meta{display:flex;gap:12px;padding:12px 14px 0}
+  @media (min-width:640px){.meta{padding:12px 2px 0}}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+    color:#fff;font-weight:700;font-size:18px;
+  }
+  .meta h3{margin:0;font-size:16.5px;line-height:1.35;font-weight:600;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta p{margin:3px 0 0;color:var(--muted);font-size:13.5px;line-height:1.4}
+  .empty{padding:56px 28px;text-align:center;color:var(--muted)}
+  .empty .face{font-size:52px;line-height:1;margin-bottom:12px}
+  .empty h3{color:var(--text);margin:0 0 6px;font-size:19px}
+  .empty p{margin:0;line-height:1.6}
+
+  /* ---------- watch ---------- */
+  .watch{display:none}
+  .watch.open{display:block}
+  .player-shell{position:sticky;top:0;z-index:45;background:#000}
+  .player{position:relative;aspect-ratio:16/9;background:#000;max-height:calc(100dvh - 120px);margin:0 auto;width:100%}
+  @media (min-width:900px){.player{max-width:960px}}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .player .loading{
+    position:absolute;inset:0;display:grid;place-items:center;background:#000;color:#fff;
+    text-align:center;padding:20px;z-index:2;
+  }
+  .player .loading.hide{display:none}
+  .spinner{
+    width:52px;height:52px;border-radius:50%;margin:0 auto 14px;
+    border:5px solid rgba(255,255,255,.25);border-top-color:var(--red);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}
+  .loading p{margin:0 0 14px;font-size:16px}
+  .retry-btn{
+    background:var(--red);color:#fff;font-weight:700;border-radius:999px;
+    padding:0 24px;min-height:48px;font-size:16px;
+  }
+  .watch-body{padding:14px 14px 8px;max-width:960px;margin:0 auto}
+  .watch-body h2{margin:0;font-size:19px;line-height:1.4;font-weight:700}
+  .chan-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .chan-row .avatar{width:40px;height:40px;font-size:17px}
+  .chan-row b{display:block;font-size:15.5px;line-height:1.3}
+  .chan-row span{color:var(--muted);font-size:13px}
+  .nav-btns{display:flex;gap:10px;margin-top:16px}
+  .nav-btns button{
+    flex:1;border-radius:999px;font-weight:700;font-size:16px;min-height:52px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .btn-prev{background:var(--chip)}
+  .btn-prev:disabled{opacity:.4}
+  .btn-next{background:var(--red);color:#fff}
+  .btn-next:disabled{background:var(--chip);color:var(--muted)}
+  .stuck{
+    width:100%;margin-top:10px;color:var(--muted);font-size:14px;font-weight:600;
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  .upnext{max-width:960px;margin:0 auto;padding:10px 0 24px}
+  .upnext h3{margin:8px 14px 4px;font-size:17px}
+  .row-card{
+    display:flex;gap:12px;width:100%;text-align:left;padding:8px 14px;align-items:flex-start;
+  }
+  .row-card:active{background:var(--bg2)}
+  .row-thumb{position:relative;width:168px;flex:none;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+  @media (max-width:420px){.row-thumb{width:148px}}
+  .row-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .row-thumb .dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.82);color:#fff;
+    font-size:12px;font-weight:600;padding:1px 6px;border-radius:5px}
+  .row-meta{min-width:0;padding-top:2px}
+  .row-meta h4{margin:0;font-size:15px;line-height:1.4;font-weight:600;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .row-meta p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .back-row{padding:10px 12px 0;max-width:960px;margin:0 auto}
+  .back-btn{
+    display:inline-flex;align-items:center;gap:6px;background:var(--chip);
+    border-radius:999px;padding:0 18px;font-weight:700;font-size:15px;min-height:46px;
+  }
+
+  /* ---------- bottom nav ---------- */
+  .bottom-nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bar);
+    backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .bottom-nav-in{display:flex;max-width:640px;margin:0 auto}
+  .bottom-nav button{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:8px 0 6px;font-size:12px;font-weight:600;color:var(--muted);min-height:56px;
+  }
+  .bottom-nav button svg{width:25px;height:25px;fill:var(--muted)}
+  .bottom-nav button.on{color:var(--text)}
+  .bottom-nav button.on svg{fill:var(--red)}
+
+  /* ---------- overlays / PIN / parent ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:80;background:var(--bg);display:none;
+    overflow-y:auto;padding-bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .overlay.open{display:block}
+  .overlay-in{max-width:560px;margin:0 auto;padding:18px 18px 30px}
+  .overlay-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .overlay-head h2{margin:0;font-size:22px;flex:1}
+  .close-btn{width:44px;height:44px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:19px;flex:none}
+  .hint{color:var(--muted);line-height:1.65;margin:6px 0 18px;font-size:15px}
+  .pin-dots{display:flex;justify-content:center;gap:16px;margin:26px 0 8px}
+  .pin-dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);display:block}
+  .pin-dots i.full{background:var(--red);border-color:var(--red)}
+  .pin-msg{text-align:center;min-height:26px;color:var(--red);font-weight:600;margin:0 0 10px}
+  .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:320px;margin:0 auto}
+  .pin-pad button{
+    min-height:68px;border-radius:50%;background:var(--chip);font-size:27px;font-weight:700;
+    aspect-ratio:1;display:grid;place-items:center;
+  }
+  .pin-pad button:active{background:var(--red);color:#fff}
+  .pin-pad .ghost{background:none;font-size:15px;font-weight:700;color:var(--muted);border-radius:16px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:700;margin-bottom:6px;font-size:15px}
+  .field input,.field select,.field textarea{
+    width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:12px;
+    padding:13px 14px;font-size:16px;outline:none;min-height:50px;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red)}
+  .primary{
+    width:100%;background:var(--red);color:#fff;font-weight:700;font-size:16.5px;
+    border-radius:999px;min-height:54px;
+  }
+  .primary:disabled{opacity:.55}
+  .secondary{
+    width:100%;background:var(--chip);font-weight:700;font-size:15.5px;
+    border-radius:999px;min-height:50px;margin-top:10px;
+  }
+  .section-title{font-size:17px;margin:28px 0 10px}
+  .plist{display:flex;flex-direction:column;gap:10px}
+  .pitem{display:flex;gap:12px;align-items:center;background:var(--bg2);border-radius:14px;padding:10px}
+  .pitem img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;flex:none;background:#000}
+  .pitem .info{flex:1;min-width:0}
+  .pitem b{display:block;font-size:14.5px;line-height:1.4;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pitem span{color:var(--muted);font-size:12.5px}
+  .del-btn{
+    background:#fff0f3;color:var(--red-dark);font-weight:700;border-radius:999px;
+    padding:0 14px;min-height:44px;flex:none;font-size:14px;
+  }
+  @media (prefers-color-scheme:dark){.del-btn{background:#3a0d16;color:#ff8fa5}}
+  .del-btn.armed{background:var(--red);color:#fff}
+  .usage-note{background:var(--bg2);border-radius:14px;padding:14px 16px;line-height:1.65;font-size:15px}
+  .timeup{text-align:center;padding-top:12vh}
+  .timeup .moon{font-size:76px;line-height:1}
+  .timeup h2{font-size:27px;margin:18px 0 8px}
+  .timeup p{color:var(--muted);line-height:1.7;font-size:16.5px;margin:0 0 26px}
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#0f0f0f;color:#fff;padding:13px 20px;border-radius:12px;font-weight:600;
+    z-index:120;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center;
+    box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:15px;
+  }
+  @media (prefers-color-scheme:dark){.toast{background:#f1f1f1;color:#0f0f0f}}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ======== HOME ======== -->
+<div id="homeView">
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <button class="logo" id="logoBtn" aria-label="হোম">
+        <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span>বাচ্চাদের ভিডিও<small>শুধু বেছে দেওয়া ভিডিও</small></span>
+      </button>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="searchToggle" aria-label="খুঁজুন">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      </button>
+      <button class="parent-btn" id="parentBtn">
+        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg>
+        অভিভাবক
+      </button>
+    </div>
+    <div class="wrap search-row" id="searchRow">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+        <input id="searchInput" type="search" placeholder="বেছে দেওয়া ভিডিওর মধ্যে খুঁজুন" autocomplete="off">
+        <button id="searchClear" aria-label="মুছুন">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="chips wrap" id="chips" aria-label="ভাগ">
+    <button class="chip on" data-cat="all">সব</button>
+    <button class="chip" data-cat="study">📚 পড়াশোনা</button>
+    <button class="chip" data-cat="story">🌙 গল্প</button>
+  </nav>
+
+  <main class="wrap">
+    <div class="feed" id="feed"></div>
+    <div class="empty hidden" id="emptyState">
+      <div class="face">🔍</div>
+      <h3>কোনো ভিডিও পাওয়া যায়নি</h3>
+      <p id="emptyText">এই ভাগে এখন কোনো ভিডিও নেই।<br>অভিভাবক মোড থেকে ভিডিও যোগ করা যাবে।</p>
+    </div>
+  </main>
+</div>
+
+<!-- ======== WATCH ======== -->
+<div class="watch" id="watchView">
+  <div class="player-shell">
+    <div class="player" id="playerBox">
+      <div class="loading" id="playerLoading">
+        <div>
+          <div class="spinner" id="loadSpinner"></div>
+          <p id="loadText">ভিডিও আসছে… একটু অপেক্ষা করো</p>
+          <button class="retry-btn hidden" id="retryBtn">আবার চেষ্টা করো</button>
+        </div>
+      </div>
+      <div id="playerMount"></div>
+    </div>
+  </div>
+  <div class="back-row">
+    <button class="back-btn" id="backBtn">← সব ভিডিও</button>
+  </div>
+  <div class="watch-body">
+    <h2 id="watchTitle"></h2>
+    <div class="chan-row">
+      <div class="avatar" id="watchAvatar"></div>
+      <div><b id="watchChannel"></b><span id="watchCat"></span></div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-prev" id="prevBtn">‹ আগেরটা</button>
+      <button class="btn-next" id="nextBtn">পরেরটা ›</button>
+    </div>
+    <button class="stuck" id="stuckBtn">ভিডিও চলছে না বা আটকে গেছে? এখানে চাপ দাও</button>
+  </div>
+  <div class="upnext">
+    <h3>পরের ভিডিও</h3>
+    <div id="upNextList"></div>
+  </div>
+</div>
+
+<!-- ======== BOTTOM NAV ======== -->
+<nav class="bottom-nav" aria-label="নিচের মেনু">
+  <div class="bottom-nav-in">
+    <button data-nav="all" class="on">
+      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>হোম
+    </button>
+    <button data-nav="study">
+      <svg viewBox="0 0 24 24"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>পড়াশোনা
+    </button>
+    <button data-nav="story">
+      <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.89-3.42 2.26-4.4C12.92 3.04 12.46 3 12 3z"/></svg>গল্প
+    </button>
+    <button data-nav="parent">
+      <svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg>অভিভাবক
+    </button>
+  </div>
+</nav>
+
+<!-- ======== PIN ======== -->
+<div class="overlay" id="pinOverlay" role="dialog" aria-label="PIN">
+  <div class="overlay-in">
+    <div class="overlay-head">
+      <h2 id="pinTitle">অভিভাবক মোড</h2>
+      <button class="close-btn" id="pinClose" aria-label="বন্ধ করুন">✕</button>
+    </div>
+    <p class="hint" id="pinHint" style="text-align:center"></p>
+    <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <p class="pin-msg" id="pinMsg"></p>
+    <div class="pin-pad" id="pinPad"></div>
+  </div>
+</div>
+
+<!-- ======== PARENT PANEL ======== -->
+<div class="overlay" id="parentOverlay" role="dialog" aria-label="অভিভাবক মোড">
+  <div class="overlay-in">
+    <div class="overlay-head">
+      <h2>অভিভাবক মোড</h2>
+      <button class="close-btn" id="parentClose" aria-label="বন্ধ করুন">✕</button>
+    </div>
+    <p class="hint">এখান থেকে ভিডিও যোগ-বিয়োগ আর দেখার সময়সীমা ঠিক করুন। সবকিছু এই ফোনের ব্রাউজারেই সেভ থাকে — অন্য ফোনে খুললে এই বদলগুলো মিলবে না।</p>
+
+    <h3 class="section-title" style="margin-top:6px">নতুন ভিডিও যোগ করুন</h3>
+    <div class="field">
+      <label for="addLink">YouTube ভিডিওর লিংক</label>
+      <input id="addLink" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="addTitle">ভিডিওর নাম (খালি রাখলে লিংক থেকে নেওয়া হবে)</label>
+      <input id="addTitle" type="text" placeholder="যেমন: অ আ ক খ শিখি" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="addCat">কোন ভাগে যাবে?</label>
+      <select id="addCat">
+        <option value="study">📚 পড়াশোনা</option>
+        <option value="story">🌙 গল্প</option>
+      </select>
+    </div>
+    <button class="primary" id="addBtn">ভিডিও যোগ করুন</button>
+
+    <h3 class="section-title">দেখার সময়সীমা (প্রতিদিন)</h3>
+    <div class="field">
+      <select id="limitSelect" aria-label="সময়সীমা">
+        <option value="0">সময়সীমা নেই</option>
+        <option value="10">১০ মিনিট</option>
+        <option value="15">১৫ মিনিট</option>
+        <option value="20">২০ মিনিট</option>
+        <option value="30">৩০ মিনিট</option>
+        <option value="45">৪৫ মিনিট</option>
+        <option value="60">৬০ মিনিট</option>
+      </select>
+    </div>
+    <div class="usage-note" id="usageNote"></div>
+    <button class="secondary" id="resetUsageBtn">আজকের দেখা সময় শূন্য করুন</button>
+
+    <h3 class="section-title">বেছে দেওয়া ভিডিও (<span id="pCount">০</span>টি)</h3>
+    <div class="plist" id="pList"></div>
+    <button class="secondary" id="restoreBtn">শুরুর ৬টা ভিডিও ফিরিয়ে আনুন</button>
+
+    <h3 class="section-title">PIN বদলান</h3>
+    <div class="field">
+      <label for="newPin">নতুন ৪ সংখ্যার PIN</label>
+      <input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+    </div>
+    <button class="secondary" id="changePinBtn" style="margin-top:0">PIN বদলান</button>
+  </div>
+</div>
+
+<!-- ======== TIME UP ======== -->
+<div class="overlay" id="timeUpOverlay" role="dialog" aria-label="সময় শেষ">
+  <div class="overlay-in timeup">
+    <div class="moon">🌙</div>
+    <h2>আজকের ভিডিও দেখা শেষ!</h2>
+    <p>এবার চোখকে একটু বিশ্রাম দাও।<br>খেলনা নিয়ে খেলো, ছবি আঁকো, বা গল্পের বই পড়ো।<br>কাল আবার ভিডিও দেখা যাবে।</p>
+    <button class="primary" id="timeUpParentBtn" style="max-width:320px;margin:0 auto">অভিভাবক মোড</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- data ---------- */
+  var DEFAULTS = [
+    {id:"G6Osb8AXT_4", title:"ক থেকে ষ শিখি গল্পে গল্পে", channel:"আমাদের বর্ণমালা", cat:"study", dur:"১৫:০০"},
+    {id:"rOv9U_2nAIc", title:"স্বরবর্ণের মজার গান: অ তে অজগর, আ তে আম", channel:"Kids Pathshala Bangla", cat:"study", dur:"২:৫৩"},
+    {id:"8QcsGkaZUTU", title:"সংখ্যা শিখি ১ থেকে ১০", channel:"সোনামণির গান", cat:"study", dur:"৩:০৩"},
+    {id:"DmBucWBJN3U", title:"খরগোশ আর কচ্ছপের গল্প", channel:"বোম্বাগড়ের রাজা", cat:"story", dur:"১:০৪"},
+    {id:"uA8BGAW3sUw", title:"ময়নার জাদুর ঘুড়ি", channel:"ছোট্ট বন্ধু সিরাতুল", cat:"story", dur:"৩:২১"},
+    {id:"9GRPJoRrHH8", title:"মিনির জাদুর মুকুট", channel:"ছোট্ট বন্ধু সিরাতুল", cat:"story", dur:"৪:০৪"}
+  ];
+  var CAT_LABEL = {study:"পড়াশোনা", story:"গল্প"};
+  var LS = {videos:"bk_videos_v1", pin:"bk_pin_v1", limit:"bk_limit_v1", usage:"bk_usage_v1"};
+
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+  function loadVideos(){
+    var raw = lsGet(LS.videos);
+    if(raw === null) return DEFAULTS.slice();
+    try{
+      var arr = JSON.parse(raw);
+      if(Array.isArray(arr)) return arr.filter(function(v){ return v && v.id; });
+    }catch(e){}
+    return DEFAULTS.slice();
+  }
+  var videos = loadVideos();
+  var limitMin = parseInt(lsGet(LS.limit) || "0", 10) || 0;
+
+  function saveVideos(){ lsSet(LS.videos, JSON.stringify(videos)); }
+
+  function todayKey(){
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+  }
+  function loadUsage(){
+    try{
+      var u = JSON.parse(lsGet(LS.usage) || "null");
+      if(u && u.date === todayKey()) return u.seconds || 0;
+    }catch(e){}
+    return 0;
+  }
+  var usedSeconds = loadUsage();
+  function saveUsage(){ lsSet(LS.usage, JSON.stringify({date:todayKey(), seconds:usedSeconds})); }
+
+  /* ---------- helpers ---------- */
+  var $ = function(id){ return document.getElementById(id); };
+  var BN = "০১২৩৪৫৬৭৮৯";
+  function bn(n){ return String(n).replace(/[0-9]/g, function(d){ return BN[+d]; }); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  var AV_COLORS = ["#e62117","#7b1fa2","#1565c0","#00838f","#2e7d32","#ef6c00","#ad1457","#4527a0"];
+  function avColor(name){
+    var h = 0, s = String(name || "?");
+    for(var i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0;
+    return AV_COLORS[h % AV_COLORS.length];
+  }
+  function thumb(id){ return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; }
+  function thumbBig(id){ return "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg"; }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2800);
+  }
+
+  /* ---------- state ---------- */
+  var activeCat = "all";
+  var query = "";
+  var currentId = null;
+  var timeUp = false;
+
+  function visibleVideos(){
+    return videos.filter(function(v){
+      if(activeCat !== "all" && v.cat !== activeCat) return false;
+      if(query){
+        var hay = (v.title + " " + (v.channel||"")).toLowerCase();
+        if(hay.indexOf(query.toLowerCase()) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  /* ---------- feed ---------- */
+  function cardHTML(v){
+    return '<button class="card" data-open="' + esc(v.id) + '" aria-label="' + esc(v.title) + '">' +
+      '<span class="thumb" style="display:block">' +
+        '<img src="' + thumbBig(v.id) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + thumb(v.id) + '\'">' +
+        '<span class="bigplay"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>' +
+        '<span class="cat">' + esc(CAT_LABEL[v.cat] || "") + '</span>' +
+        (v.dur ? '<span class="dur">' + esc(v.dur) + '</span>' : '') +
+      '</span>' +
+      '<span class="meta">' +
+        '<span class="avatar" style="background:' + avColor(v.channel) + '">' + esc((v.channel||"?").trim().charAt(0)) + '</span>' +
+        '<span><h3>' + esc(v.title) + '</h3>' +
+        '<p>' + esc(v.channel || "") + ' • ' + esc(CAT_LABEL[v.cat] || "") + '</p></span>' +
+      '</span></button>';
+  }
+
+  function renderFeed(){
+    var list = visibleVideos();
+    $("feed").innerHTML = list.map(cardHTML).join("");
+    $("emptyState").classList.toggle("hidden", list.length > 0);
+    if(list.length === 0){
+      $("emptyText").innerHTML = query
+        ? "“" + esc(query) + "” নামে বেছে দেওয়া ভিডিওর মধ্যে কিছু নেই।<br>অন্য নাম দিয়ে খুঁজে দেখো।"
+        : "এই ভাগে এখন কোনো ভিডিও নেই।<br>অভিভাবক মোড থেকে ভিডিও যোগ করা যাবে।";
+    }
+    document.querySelectorAll("#chips .chip").forEach(function(c){
+      c.classList.toggle("on", c.getAttribute("data-cat") === activeCat);
+    });
+    document.querySelectorAll(".bottom-nav button").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-nav") === activeCat);
+    });
+  }
+
+  function setCat(cat){
+    activeCat = cat;
+    closeWatch();
+    renderFeed();
+    window.scrollTo({top:0});
+  }
+
+  /* ---------- watch ---------- */
+  var loadTimer = null;
+
+  function orderedForNext(current){
+    var same = videos.filter(function(v){ return v.id !== current.id && v.cat === current.cat; });
+    var rest = videos.filter(function(v){ return v.id !== current.id && v.cat !== current.cat; });
+    return same.concat(rest);
+  }
+
+  function openWatch(id){
+    var v = null;
+    videos.forEach(function(x){ if(x.id === id) v = x; });
+    if(!v) return;
+    if(limitReached()){ showTimeUp(); return; }
+    currentId = id;
+    $("homeView").classList.add("hidden");
+    $("watchView").classList.add("open");
+    window.scrollTo({top:0});
+
+    $("watchTitle").textContent = v.title;
+    $("watchChannel").textContent = v.channel || "";
+    $("watchCat").textContent = CAT_LABEL[v.cat] || "";
+    var av = $("watchAvatar");
+    av.textContent = (v.channel || "?").trim().charAt(0);
+    av.style.background = avColor(v.channel);
+
+    var idx = videos.indexOf(v);
+    $("prevBtn").disabled = idx <= 0;
+    $("nextBtn").disabled = idx >= videos.length - 1;
+
+    var up = orderedForNext(v);
+    $("upNextList").innerHTML = up.length ? up.map(function(u){
+      return '<button class="row-card" data-open="' + esc(u.id) + '">' +
+        '<span class="row-thumb"><img src="' + thumb(u.id) + '" alt="" loading="lazy">' +
+        (u.dur ? '<span class="dur">' + esc(u.dur) + '</span>' : '') + '</span>' +
+        '<span class="row-meta"><h4>' + esc(u.title) + '</h4>' +
+        '<p>' + esc(u.channel || "") + ' • ' + esc(CAT_LABEL[u.cat] || "") + '</p></span></button>';
+    }).join("") : '<p style="padding:4px 14px;color:var(--muted)">আর কোনো ভিডিও নেই।</p>';
+
+    mountPlayer(v.id);
+  }
+
+  function mountPlayer(id){
+    var mount = $("playerMount");
+    var loading = $("playerLoading");
+    loading.classList.remove("hide");
+    $("loadSpinner").classList.remove("hidden");
+    $("loadText").textContent = "ভিডিও আসছে… একটু অপেক্ষা করো";
+    $("retryBtn").classList.add("hidden");
+    mount.innerHTML = "";
+
+    var iframe = document.createElement("iframe");
+    iframe.id = "ytFrame";
+    iframe.title = "ভিডিও";
+    iframe.setAttribute("allow", "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen");
+    iframe.setAttribute("allowfullscreen", "");
+    iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    /* Tap-to-play: the tap that opened this page is the user gesture, so
+       autoplay=1 starts inline with sound on Android. rel=0 keeps the end
+       screen to same-channel only, and our own পরের ভিডিও list takes over. */
+    iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) +
+      "?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1&iv_load_policy=3";
+    iframe.addEventListener("load", function(){
+      loading.classList.add("hide");
+      clearTimeout(loadTimer);
+      try{
+        iframe.contentWindow.postMessage(JSON.stringify({event:"listening", id:"bk", channel:"widget"}), "*");
+      }catch(e){}
+    });
+    mount.appendChild(iframe);
+
+    clearTimeout(loadTimer);
+    loadTimer = setTimeout(function(){
+      if(!loading.classList.contains("hide")){
+        $("loadSpinner").classList.add("hidden");
+        $("loadText").textContent = "ভিডিওটা আসতে দেরি হচ্ছে। ইন্টারনেট ঠিক আছে কিনা দেখো।";
+        $("retryBtn").classList.remove("hidden");
+      }
+    }, 12000);
+  }
+
+  function retryPlayer(){
+    if(currentId) mountPlayer(currentId);
+  }
+
+  function stopPlayer(){
+    clearTimeout(loadTimer);
+    $("playerMount").innerHTML = "";
+  }
+
+  function closeWatch(){
+    if(!$("watchView").classList.contains("open")) return;
+    stopPlayer();
+    currentId = null;
+    $("watchView").classList.remove("open");
+    $("homeView").classList.remove("hidden");
+  }
+
+  function stepWatch(dir){
+    var idx = -1;
+    videos.forEach(function(v,i){ if(v.id === currentId) idx = i; });
+    var next = videos[idx + dir];
+    if(next) openWatch(next.id);
+  }
+
+  /* Auto-advance only within the selected list, via the player's own
+     postMessage state events (playerState 0 = ended). */
+  window.addEventListener("message", function(e){
+    if(!currentId || timeUp) return;
+    if(typeof e.data !== "string") return;
+    var data;
+    try{ data = JSON.parse(e.data); }catch(err){ return; }
+    if(data && data.event === "infoDelivery" && data.info && data.info.playerState === 0){
+      var idx = -1;
+      videos.forEach(function(v,i){ if(v.id === currentId) idx = i; });
+      var next = videos[idx + 1];
+      if(next && !limitReached()) openWatch(next.id);
+      else if(limitReached()) showTimeUp();
+    }
+  });
+
+  /* ---------- watch-time limit ---------- */
+  function limitReached(){
+    return limitMin > 0 && usedSeconds >= limitMin * 60;
+  }
+  function showTimeUp(){
+    timeUp = true;
+    stopPlayer();
+    $("timeUpOverlay").classList.add("open");
+  }
+  setInterval(function(){
+    if(currentId && !timeUp && document.visibilityState === "visible" &&
+       $("watchView").classList.contains("open")){
+      usedSeconds += 1;
+      if(usedSeconds % 5 === 0) saveUsage();
+      if(limitReached()){ saveUsage(); showTimeUp(); }
+    }
+  }, 1000);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") saveUsage();
+  });
+
+  /* ---------- PIN ---------- */
+  var pinMode = "enter"; /* set | confirm | enter */
+  var pinBuffer = "";
+  var pinFirst = "";
+  var afterPin = null;
+
+  function buildPad(){
+    var pad = $("pinPad");
+    var keys = ["1","2","3","4","5","6","7","8","9","cancel","0","back"];
+    pad.innerHTML = keys.map(function(k){
+      if(k === "cancel") return '<button class="ghost" data-key="cancel">বাতিল</button>';
+      if(k === "back") return '<button class="ghost" data-key="back" aria-label="মুছুন">⌫</button>';
+      return '<button data-key="' + k + '">' + bn(k) + '</button>';
+    }).join("");
+  }
+  buildPad();
+
+  function renderDots(){
+    var dots = $("pinDots").children;
+    for(var i=0;i<4;i++) dots[i].classList.toggle("full", i < pinBuffer.length);
+  }
+
+  function openPin(next){
+    afterPin = next || null;
+    pinBuffer = ""; pinFirst = "";
+    $("pinMsg").textContent = "";
+    var hasPin = !!lsGet(LS.pin);
+    pinMode = hasPin ? "enter" : "set";
+    $("pinTitle").textContent = hasPin ? "অভিভাবক মোড" : "প্রথমবার PIN বসান";
+    $("pinHint").textContent = hasPin
+      ? "অভিভাবক মোডে ঢুকতে ৪ সংখ্যার PIN দিন।"
+      : "বাচ্চা যাতে ভিডিও বদলাতে না পারে, সেজন্য নিজের ৪ সংখ্যার একটা PIN বসান। PINটা মনে রাখুন।";
+    renderDots();
+    $("pinOverlay").classList.add("open");
+  }
+  function closePin(){ $("pinOverlay").classList.remove("open"); pinBuffer = ""; }
+
+  $("pinPad").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-key]");
+    if(!btn) return;
+    var k = btn.getAttribute("data-key");
+    if(k === "cancel"){ closePin(); return; }
+    if(k === "back"){ pinBuffer = pinBuffer.slice(0,-1); renderDots(); return; }
+    if(pinBuffer.length >= 4) return;
+    pinBuffer += k;
+    renderDots();
+    if(pinBuffer.length < 4) return;
+
+    (function(){
+      if(pinMode === "set"){
+        pinFirst = pinBuffer; pinBuffer = ""; pinMode = "confirm";
+        $("pinTitle").textContent = "আবার PINটা দিন";
+        $("pinHint").textContent = "নিশ্চিত হতে একই PIN আবার দিন।";
+        $("pinMsg").textContent = "";
+        renderDots();
+      } else if(pinMode === "confirm"){
+        if(pinBuffer === pinFirst){
+          lsSet(LS.pin, pinBuffer);
+          closePin();
+          toast("PIN বসানো হয়েছে ✓");
+          if(afterPin) afterPin();
+        } else {
+          pinBuffer = ""; pinMode = "set"; pinFirst = "";
+          $("pinTitle").textContent = "প্রথমবার PIN বসান";
+          $("pinHint").textContent = "দুইবারের PIN মেলেনি। আবার নতুন করে বসান।";
+          $("pinMsg").textContent = "PIN মেলেনি";
+          renderDots();
+        }
+      } else {
+        if(pinBuffer === lsGet(LS.pin)){
+          closePin();
+          if(afterPin) afterPin();
+        } else {
+          pinBuffer = "";
+          $("pinMsg").textContent = "ভুল PIN, আবার চেষ্টা করুন";
+          renderDots();
+        }
+      }
+    })();
+  });
+  $("pinClose").addEventListener("click", closePin);
+
+  /* ---------- parent panel ---------- */
+  function renderParent(){
+    $("pCount").textContent = bn(videos.length);
+    $("limitSelect").value = String(limitMin);
+    var usedMin = Math.floor(usedSeconds / 60);
+    $("usageNote").innerHTML = limitMin > 0
+      ? "আজ দেখা হয়েছে প্রায় <b>" + bn(usedMin) + " মিনিট</b>। সময়সীমা <b>" + bn(limitMin) +
+        " মিনিট</b> — শেষ হলে ভিডিও থেমে “আজকের দেখা শেষ” স্ক্রিন আসবে। পরের দিন নিজে থেকেই আবার শুরু হবে।"
+      : "এখন কোনো সময়সীমা নেই। আজ দেখা হয়েছে প্রায় <b>" + bn(usedMin) + " মিনিট</b>। " +
+        "৪ বছরের বাচ্চার জন্য একবারে ২০–৩০ মিনিটের বেশি না দেখানোই ভালো।";
+    $("pList").innerHTML = videos.length ? videos.map(function(v){
+      return '<div class="pitem"><img src="' + thumb(v.id) + '" alt="">' +
+        '<div class="info"><b>' + esc(v.title) + '</b>' +
+        '<span>' + esc(v.channel || "") + ' • ' + esc(CAT_LABEL[v.cat] || "") + '</span></div>' +
+        '<button class="del-btn" data-del="' + esc(v.id) + '">মুছুন</button></div>';
+    }).join("") : '<p style="color:var(--muted)">কোনো ভিডিও নেই। উপরে লিংক দিয়ে যোগ করুন, বা শুরুর ৬টা ফিরিয়ে আনুন।</p>';
+  }
+
+  function openParent(){
+    renderParent();
+    $("parentOverlay").classList.add("open");
+  }
+  function askParent(){
+    openPin(function(){
+      $("timeUpOverlay").classList.remove("open");
+      openParent();
+    });
+  }
+
+  function extractId(text){
+    if(!text) return null;
+    text = text.trim();
+    var m = text.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if(m) return m[1];
+    if(/^[A-Za-z0-9_-]{11}$/.test(text)) return text;
+    return null;
+  }
+
+  $("addBtn").addEventListener("click", function(){
+    var link = $("addLink").value;
+    var id = extractId(link);
+    if(!id){ toast("সঠিক YouTube লিংক দিন"); return; }
+    if(videos.some(function(v){ return v.id === id; })){ toast("এই ভিডিওটা আগেই আছে"); return; }
+    var title = $("addTitle").value.trim();
+    var cat = $("addCat").value;
+    var btn = $("addBtn");
+    btn.disabled = true;
+    btn.textContent = "যোগ করা হচ্ছে…";
+
+    function finish(name, channel){
+      videos.push({id:id, title:name || "নতুন ভিডিও", channel:channel || "", cat:cat, dur:""});
+      saveVideos();
+      renderFeed(); renderParent();
+      $("addLink").value = ""; $("addTitle").value = "";
+      btn.disabled = false; btn.textContent = "ভিডিও যোগ করুন";
+      toast("ভিডিও যোগ হয়েছে ✓");
+    }
+    if(title){ finish(title, ""); return; }
+    /* Ask YouTube's public oEmbed endpoint for the real title/channel.
+       If it fails (offline etc.), still add with a placeholder name the
+       parent can recognise from the thumbnail. */
+    fetch("https://www.youtube.com/oembed?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id) + "&format=json")
+      .then(function(r){ if(!r.ok) throw new Error("bad"); return r.json(); })
+      .then(function(j){ finish(j.title, j.author_name); })
+      .catch(function(){ finish("নতুন ভিডিও", ""); });
+  });
+
+  $("pList").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-del]");
+    if(!btn) return;
+    if(!btn.classList.contains("armed")){
+      btn.classList.add("armed");
+      btn.textContent = "নিশ্চিত?";
+      setTimeout(function(){ btn.classList.remove("armed"); btn.textContent = "মুছুন"; }, 3000);
+      return;
+    }
+    var id = btn.getAttribute("data-del");
+    videos = videos.filter(function(v){ return v.id !== id; });
+    saveVideos();
+    if(currentId === id) closeWatch();
+    renderFeed(); renderParent();
+    toast("ভিডিও মুছে ফেলা হয়েছে");
+  });
+
+  $("restoreBtn").addEventListener("click", function(){
+    var have = {};
+    videos.forEach(function(v){ have[v.id] = true; });
+    var added = 0;
+    DEFAULTS.forEach(function(d){
+      if(!have[d.id]){ videos.push({id:d.id,title:d.title,channel:d.channel,cat:d.cat,dur:d.dur}); added++; }
+    });
+    saveVideos(); renderFeed(); renderParent();
+    toast(added ? "শুরুর ভিডিও ফিরিয়ে আনা হয়েছে ✓" : "শুরুর ৬টাই এখনো আছে");
+  });
+
+  $("limitSelect").addEventListener("change", function(){
+    limitMin = parseInt(this.value, 10) || 0;
+    lsSet(LS.limit, String(limitMin));
+    renderParent();
+    toast(limitMin ? "সময়সীমা বসানো হয়েছে: " + bn(limitMin) + " মিনিট" : "সময়সীমা বন্ধ করা হয়েছে");
+  });
+
+  $("resetUsageBtn").addEventListener("click", function(){
+    usedSeconds = 0; saveUsage(); timeUp = false;
+    $("timeUpOverlay").classList.remove("open");
+    renderParent();
+    toast("আজকের দেখা সময় শূন্য করা হয়েছে");
+  });
+
+  $("changePinBtn").addEventListener("click", function(){
+    var v = $("newPin").value.trim();
+    if(!/^\d{4}$/.test(v)){ toast("৪ সংখ্যার PIN দিন"); return; }
+    lsSet(LS.pin, v);
+    $("newPin").value = "";
+    toast("PIN বদলানো হয়েছে ✓");
+  });
+
+  $("parentClose").addEventListener("click", function(){
+    $("parentOverlay").classList.remove("open");
+    if(timeUp && !limitReached()) timeUp = false;
+    renderFeed();
+  });
+
+  /* ---------- wiring ---------- */
+  document.addEventListener("click", function(e){
+    var card = e.target.closest("[data-open]");
+    if(card) openWatch(card.getAttribute("data-open"));
+  });
+  $("chips").addEventListener("click", function(e){
+    var c = e.target.closest(".chip");
+    if(c) setCat(c.getAttribute("data-cat"));
+  });
+  document.querySelector(".bottom-nav").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-nav]");
+    if(!b) return;
+    var nav = b.getAttribute("data-nav");
+    if(nav === "parent") askParent();
+    else setCat(nav);
+  });
+  $("logoBtn").addEventListener("click", function(){ setCat("all"); });
+  $("parentBtn").addEventListener("click", askParent);
+  $("timeUpParentBtn").addEventListener("click", askParent);
+  $("backBtn").addEventListener("click", function(){ closeWatch(); renderFeed(); });
+  $("prevBtn").addEventListener("click", function(){ stepWatch(-1); });
+  $("nextBtn").addEventListener("click", function(){ stepWatch(1); });
+  $("retryBtn").addEventListener("click", retryPlayer);
+  $("stuckBtn").addEventListener("click", retryPlayer);
+
+  $("searchToggle").addEventListener("click", function(){
+    var row = $("searchRow");
+    row.classList.toggle("open");
+    if(row.classList.contains("open")) $("searchInput").focus();
+    else { query = ""; $("searchInput").value = ""; renderFeed(); }
+  });
+  $("searchInput").addEventListener("input", function(){
+    query = this.value.trim();
+    renderFeed();
+  });
+  $("searchClear").addEventListener("click", function(){
+    query = ""; $("searchInput").value = ""; renderFeed(); $("searchInput").focus();
+  });
+
+  renderFeed();
+  if(limitReached()) showTimeUp();
+})();
+</script>
+</body>
+</html>
